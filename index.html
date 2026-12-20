@@ -225,6 +225,31 @@ var VOTES = D.RAW.map(function (r, idx) {
   };
 });
 
+const SEARCH_SYNONYMS = {
+  dfr: ["drone as first responder", "drone"],
+  alpr: ["automated license plate", "alpr"],
+  trash: ["solid waste", "waste", "recycling"],
+  garbage: ["solid waste", "waste"],
+  cop: ["police"],
+  cops: ["police"],
+  pd: ["police"]
+};
+function termForms(word) {
+  const forms = [word];
+  if (word.length > 4 && word.endsWith("ies")) forms.push(word.slice(0, -3) + "y");
+  else if (word.length > 4 && (word.endsWith("ches") || word.endsWith("shes") || word.endsWith("xes") || word.endsWith("zes") || word.endsWith("ses"))) forms.push(word.slice(0, -2));
+  else if (word.length > 3 && word.endsWith("s") && !word.endsWith("ss")) forms.push(word.slice(0, -1));
+  if (SEARCH_SYNONYMS[word]) {
+    for (const s of SEARCH_SYNONYMS[word]) forms.push(s);
+  }
+  return forms;
+}
+function matchesSearch(haystack, q) {
+  if (!q) return true;
+  if (haystack.indexOf(q) >= 0) return true;
+  const words = q.split(/\s+/).filter(Boolean);
+  return words.every((w) => termForms(w).some((f) => haystack.indexOf(f) >= 0));
+}
 function fmtDate(iso) { var p = iso.split("-").map(Number); return MONTHS[p[1] - 1] + " " + p[2] + ", " + p[0]; }
 function fmtShort(iso) { var p = iso.split("-").map(Number); return MONTHS[p[1] - 1] + " " + p[2]; }
 function flipText(flips) {
@@ -270,7 +295,7 @@ function filterVotes() {
     if (state.topic !== "All Topics" && v.topics.indexOf(state.topic) < 0) return false;
     if (state.outcome === "Passed" && v.result === "Failed") return false;
     if (state.outcome === "Failed / Other" && v.result !== "Failed") return false;
-    if (q && v.haystack.indexOf(q) < 0) return false;
+    if (q && !matchesSearch(v.haystack, q)) return false;
     return true;
   });
 }
