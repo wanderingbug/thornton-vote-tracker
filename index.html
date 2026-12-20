@@ -225,30 +225,99 @@ var VOTES = D.RAW.map(function (r, idx) {
   };
 });
 
+const PHRASE_SYNONYMS = [
+  ["high density housing", ["residential development", "mixed-use", "affordable housing", "housing choice", "proposition 123", "planned development", "welby station", "bellflower", "creekside gardens", "sunrise annexation"]],
+  ["high density", ["residential development", "mixed-use", "affordable housing", "housing choice", "proposition 123", "planned development", "welby station"]],
+  ["affordable housing", ["affordable housing", "housing choice", "proposition 123", "maiker housing", "private activity bond", "community development block grant"]],
+  ["metro districts", ["metropolitan district"]],
+  ["metro district", ["metropolitan district"]],
+  ["body cams", ["police", "equipment"]],
+  ["body cam", ["police", "equipment"]],
+  ["dash cams", ["police", "equipment", "alpr"]],
+  ["dash cam", ["police", "equipment", "alpr"]],
+  ["license plate", ["alpr", "automated license plate"]],
+  ["water bill", ["water", "utility", "rate", "utilities & water"]],
+  ["utility bill", ["utility", "water", "rate", "utilities & water"]],
+  ["property tax", ["mill levy", "tax", "budget & taxes"]],
+  ["sales tax", ["sales", "tax", "budget & taxes"]],
+  ["pay raise", ["compensation", "salary", "pay", "benefits", "health"]],
+  ["health insurance", ["health", "benefits"]],
+  ["fire department", ["fire", "fire & ems"]],
+  ["public safety", ["police & public safety", "fire & ems"]],
+  ["prop 123", ["proposition 123"]],
+  ["block grant", ["community development block grant"]],
+  ["low income", ["affordable housing", "maiker housing", "community development block grant", "thornton assistance"]],
+  ["transit oriented", ["welby station", "multimodal", "transit"]]
+];
+const STOP_WORDS = new Set(["a", "an", "and", "the", "of", "in", "on", "for", "to", "with", "about", "by", "from", "at", "vote", "votes", "voting", "city", "thornton", "council"]);
 const SEARCH_SYNONYMS = {
   dfr: ["drone as first responder", "drone"],
+  drone: ["drone", "dfr"],
   alpr: ["automated license plate", "alpr"],
+  flock: ["alpr", "automated license plate", "police"],
+  axon: ["police", "alpr", "equipment"],
+  camera: ["alpr", "drone", "police"],
   trash: ["solid waste", "waste", "recycling"],
   garbage: ["solid waste", "waste"],
   cop: ["police"],
   cops: ["police"],
-  pd: ["police"]
+  pd: ["police"],
+  apartment: ["residential development", "mixed-use", "affordable housing", "housing", "maiker housing"],
+  multifamily: ["residential development", "mixed-use", "affordable housing", "housing"],
+  townhome: ["residential development", "mixed-use", "housing"],
+  townhouse: ["residential development", "mixed-use", "housing"],
+  condo: ["residential development", "mixed-use", "housing"],
+  density: ["residential development", "mixed-use", "planned development", "affordable housing", "housing choice"],
+  rezoning: ["zoning amendment", "zoning"],
+  rezone: ["zoning amendment", "zoning"],
+  developer: ["development", "metropolitan district", "conceptual site plan"],
+  metro: ["metropolitan district", "metro"],
+  cdbg: ["community development block grant"],
+  taf: ["thornton assistance funds", "taf"],
+  nonprofit: ["thornton assistance funds", "nonprofit", "community & grants"],
+  pothole: ["street", "road", "transportation & roads"],
+  road: ["street", "avenue", "parkway", "transportation & roads"],
+  traffic: ["transportation & roads", "street", "multimodal"],
+  trail: ["parks & recreation", "multimodal", "path", "park"],
+  rec: ["parks & recreation", "recreation"],
+  firefighter: ["fire", "fire & ems"],
+  ambulance: ["ems", "fire & ems"],
+  sewer: ["wastewater", "utilities & water", "water"],
+  bill: ["rate", "fee", "utilities & water", "budget & taxes"],
+  spending: ["budget", "appropriating", "budget & taxes"],
+  salary: ["compensation", "pay", "benefits"],
+  insurance: ["health", "benefits"],
+  senior: ["active adult", "senior"]
 };
 function termForms(word) {
   const forms = [word];
   if (word.length > 4 && word.endsWith("ies")) forms.push(word.slice(0, -3) + "y");
   else if (word.length > 4 && (word.endsWith("ches") || word.endsWith("shes") || word.endsWith("xes") || word.endsWith("zes") || word.endsWith("ses"))) forms.push(word.slice(0, -2));
   else if (word.length > 3 && word.endsWith("s") && !word.endsWith("ss")) forms.push(word.slice(0, -1));
-  if (SEARCH_SYNONYMS[word]) {
-    for (const s of SEARCH_SYNONYMS[word]) forms.push(s);
+  for (const f of [...forms]) {
+    if (SEARCH_SYNONYMS[f]) for (const s of SEARCH_SYNONYMS[f]) forms.push(s);
   }
   return forms;
 }
-function matchesSearch(haystack, q) {
-  if (!q) return true;
-  if (haystack.indexOf(q) >= 0) return true;
-  const words = q.split(/\s+/).filter(Boolean);
-  return words.every((w) => termForms(w).some((f) => haystack.indexOf(f) >= 0));
+function matchesSearch(haystack, rawQ) {
+  const norm = rawQ.toLowerCase().replace(/[-/]+/g, " ").replace(/[^a-z0-9\s&]/g, " ").replace(/\s+/g, " ").trim();
+  if (!norm) return true;
+  if (haystack.indexOf(norm) >= 0) return true;
+  let remaining = norm;
+  const phraseGroups = [];
+  for (const [phrase, targets] of PHRASE_SYNONYMS) {
+    if (remaining.indexOf(phrase) >= 0) {
+      phraseGroups.push(targets);
+      remaining = remaining.replace(phrase, " ").replace(/\s+/g, " ").trim();
+    }
+  }
+  if (phraseGroups.length > 0 && !phraseGroups.every((targets) => targets.some((t) => haystack.indexOf(t) >= 0))) {
+    return false;
+  }
+  const rawWords = remaining ? remaining.split(" ").filter(Boolean) : [];
+  const words = rawWords.filter((w) => !STOP_WORDS.has(w));
+  const activeWords = words.length > 0 ? words : (phraseGroups.length > 0 ? [] : rawWords);
+  return activeWords.every((w) => termForms(w).some((f) => haystack.indexOf(f) >= 0));
 }
 function fmtDate(iso) { var p = iso.split("-").map(Number); return MONTHS[p[1] - 1] + " " + p[2] + ", " + p[0]; }
 function fmtShort(iso) { var p = iso.split("-").map(Number); return MONTHS[p[1] - 1] + " " + p[2]; }
