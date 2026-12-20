@@ -94,6 +94,18 @@ footer.site{background:#e9edf1;border-top:1px solid var(--line);padding:16px;fon
 }
 @media (max-width:400px){.filters{grid-template-columns:1fr}}
 @media print{header.site{background:#fff;color:#000}.notice{color:#000 !important;border-color:#999}.filters,.pager,button{display:none}}
+.issue-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.issue-tab{min-height:36px;padding:6px 12px;font-size:.86rem;border-radius:999px;border:1px solid var(--line);background:#fafbfc;color:var(--ink);font-weight:600;cursor:pointer}
+.issue-tab.active{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.issue-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;align-items:start}
+.issue-member-btn{background:none;border:0;padding:0;min-height:0;color:var(--brand2);font:inherit;font-weight:600;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.issue-motions{display:flex;flex-direction:column;gap:10px;max-height:460px;overflow-y:auto;padding-right:4px}
+.issue-motion{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fafbfc}
+.issue-motion .top{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;color:var(--muted);margin-bottom:4px}
+.issue-motion .mtitle{font-size:.9rem;font-weight:600;margin-bottom:6px;line-height:1.35}
+.issue-motion .mvotes{font-size:.83rem;line-height:1.45}
+.issue-motion .mvotes div{margin-top:2px}
+@media (max-width:760px){.issue-grid{grid-template-columns:1fr}.issue-motions{max-height:none}}
 </style>
 </head>
 <body>
@@ -112,7 +124,7 @@ footer.site{background:#e9edf1;border-top:1px solid var(--line);padding:16px;fon
       <div class="field"><label for="f-vote" id="l-vote">Vote cast</label><select id="f-vote"></select></div>
       <div class="field"><label for="f-topic">Topic</label><select id="f-topic"></select></div>
       <div class="field"><label for="f-outcome">Outcome</label><select id="f-outcome"></select></div>
-      <div class="field search"><label for="f-query">Search</label><input type="search" id="f-query" placeholder="Search item text, e.g. annexation" autocomplete="off"></div>
+      <div class="field search"><label for="f-query">Search</label><input type="search" id="f-query" placeholder="Keyword, e.g. housing, drones, water, zoning, Welby..." autocomplete="off"></div>
     </div>
     <div class="toggles">
       <label><input type="checkbox" id="f-proc" checked> Hide procedural votes</label>
@@ -162,6 +174,24 @@ footer.site{background:#e9edf1;border-top:1px solid var(--line);padding:16px;fon
       </div>
     </div>
     <p id="majority-line" style="margin:14px 0 0"></p>
+  </section>
+
+  <section class="card" id="issues-section" aria-labelledby="h-issues">
+    <h2 id="h-issues">Key issues: split-vote record</h2>
+    <p class="muted small" style="margin:0">Contested (non-unanimous) votes by issue area, taken directly from the City of Thornton's official 2026 Record of Votes. No labels or scores: see how each councilmember voted on the exact motions below.</p>
+    <div class="issue-tabs" id="issue-tabs" role="tablist" aria-label="Issue areas"></div>
+    <p class="small muted" id="issue-summary" style="margin:0 0 10px"></p>
+    <div class="issue-grid">
+      <div>
+        <h3>Councilmember Yes and No counts</h3>
+        <div class="legend"><span><i class="s-yes"></i>Yes</span><span><i class="s-no"></i>No</span><span><i class="s-other"></i>Not present / other</span></div>
+        <div id="issue-members"></div>
+      </div>
+      <div>
+        <h3>Contested motions in this issue</h3>
+        <div class="issue-motions" id="issue-motions"></div>
+      </div>
+    </div>
   </section>
 
   <section class="card" id="votes-section" aria-labelledby="h-votes">
@@ -561,6 +591,103 @@ function init() {
   render();
 }
 init();
+
+const ISSUE_LENSES = [
+  { id: "all", label: "All Split Votes", topics: null },
+  { id: "budget", label: "Budget & Taxes", topics: ["Budget & Taxes"] },
+  { id: "safety", label: "Police & Public Safety", topics: ["Police & Public Safety"] },
+  { id: "housing", label: "Housing & Zoning", topics: ["Housing", "Development & Zoning"] },
+  { id: "water", label: "Utilities & Water", topics: ["Utilities & Water"] },
+  { id: "charter", label: "Governance & Charter", topics: ["Governance & Charter"] },
+  { id: "community", label: "Community & Grants", topics: ["Community & Grants"] }
+];
+let activeIssueId = "all";
+
+function renderIssues() {
+  const tabsEl = document.getElementById("issue-tabs");
+  const sumEl = document.getElementById("issue-summary");
+  const memEl = document.getElementById("issue-members");
+  const motEl = document.getElementById("issue-motions");
+  if (!tabsEl || !memEl || !motEl) return;
+
+  const allSplits = VOTES.filter(function (v) { return !v.procedural && isSplit(v.votes); });
+
+  function votesForLens(lens) {
+    if (!lens.topics) return allSplits;
+    return allSplits.filter(function (v) {
+      return v.topics.some(function (t) { return lens.topics.indexOf(t) >= 0; });
+    });
+  }
+
+  tabsEl.innerHTML = ISSUE_LENSES.map(function (lens) {
+    const cnt = votesForLens(lens).length;
+    const cls = lens.id === activeIssueId ? "issue-tab active" : "issue-tab";
+    return '<button type="button" class="' + cls + '" data-issue="' + lens.id + '" role="tab" aria-selected="' + (lens.id === activeIssueId ? "true" : "false") + '">' + esc(lens.label) + ' (' + cnt + ')</button>';
+  }).join("");
+
+  const currentLens = ISSUE_LENSES.find(function (l) { return l.id === activeIssueId; }) || ISSUE_LENSES[0];
+  const list = votesForLens(currentLens);
+  sumEl.textContent = list.length + " non-unanimous vote" + (list.length === 1 ? "" : "s") + " in " + currentLens.label + ". Tap any councilmember name to filter the full tracker below.";
+
+  const total = Math.max(list.length, 1);
+  memEl.innerHTML = MEMBERS.map(function (name, idx) {
+    let y = 0, n = 0, o = 0;
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i].votes[idx];
+      if (c === "Y") y++;
+      else if (c === "N") n++;
+      else o++;
+    }
+    const yPct = (y / total * 100).toFixed(1);
+    const nPct = (n / total * 100).toFixed(1);
+    const oPct = (o / total * 100).toFixed(1);
+    return '<div class="bar">' +
+      '<span class="lab"><button type="button" class="issue-member-btn" data-member="' + esc(name) + '">' + esc(name) + '</button></span>' +
+      '<span class="track"><span class="s-yes" style="width:' + yPct + '%"></span><span class="s-no" style="width:' + nPct + '%"></span><span class="s-other" style="width:' + oPct + '%"></span></span>' +
+      '<span class="val">' + y + 'Y / ' + n + 'N' + (o ? ' / ' + o + 'O' : '') + '</span>' +
+      '</div>';
+  }).join("");
+
+  motEl.innerHTML = list.map(function (v) {
+    const yesNames = [], noNames = [], otherNames = [];
+    for (let i = 0; i < MEMBERS.length; i++) {
+      const c = v.votes[i];
+      if (c === "Y") yesNames.push(MEMBERS[i]);
+      else if (c === "N") noNames.push(MEMBERS[i]);
+      else otherNames.push(MEMBERS[i] + " (" + (D.VOTE_LABEL[c] || c) + ")");
+    }
+    const resCls = v.result === "Failed" ? "res-F" : "";
+    return '<div class="issue-motion">' +
+      '<div class="top"><span>' + esc(fmtDate(v.date)) + '</span><span><span class="split">' + esc(tally(v.votes)) + ', split</span> &middot; <span class="' + resCls + '">' + esc(v.result) + '</span></span></div>' +
+      '<div class="mtitle">' + esc(v.title) + '</div>' +
+      '<div class="mvotes">' +
+      (yesNames.length ? '<div><span class="v-Y">Yes (' + yesNames.length + '):</span> ' + esc(yesNames.join(", ")) + '</div>' : '') +
+      (noNames.length ? '<div><span class="v-N">No (' + noNames.length + '):</span> ' + esc(noNames.join(", ")) + '</div>' : '') +
+      (otherNames.length ? '<div><span class="v-P">Other:</span> ' + esc(otherNames.join(", ")) + '</div>' : '') +
+      '</div></div>';
+  }).join("");
+}
+
+document.addEventListener("click", function (ev) {
+  const tab = ev.target && ev.target.closest ? ev.target.closest(".issue-tab") : null;
+  if (tab && tab.dataset.issue) {
+    activeIssueId = tab.dataset.issue;
+    renderIssues();
+    return;
+  }
+  const mbtn = ev.target && ev.target.closest ? ev.target.closest(".issue-member-btn") : null;
+  if (mbtn && mbtn.dataset.member) {
+    const sel = document.getElementById("f-member");
+    if (sel) {
+      sel.value = mbtn.dataset.member;
+      sel.dispatchEvent(new Event("change"));
+      const vs = document.getElementById("votes-section");
+      if (vs && vs.scrollIntoView) vs.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+});
+
+renderIssues();
 })();
 </script>
 </body>
