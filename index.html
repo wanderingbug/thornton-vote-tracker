@@ -106,6 +106,8 @@ footer.site{background:#e9edf1;border-top:1px solid var(--line);padding:16px;fon
 .issue-motion .mvotes{font-size:.83rem;line-height:1.45}
 .issue-motion .mvotes div{margin-top:2px}
 @media (max-width:760px){.issue-grid{grid-template-columns:1fr}.issue-motions{max-height:none}}
+.tag.amend{background:#eef4fb;border-color:#b9d2ee;color:#12395f;font-weight:600}
+.amend-note{display:block;margin-top:4px;font-size:.82rem;color:#12395f;background:#eef4fb;border:1px solid #cfe0f3;border-radius:6px;padding:3px 8px}
 </style>
 </head>
 <body>
@@ -180,6 +182,7 @@ footer.site{background:#e9edf1;border-top:1px solid var(--line);padding:16px;fon
     <h2 id="h-issues">Key issues: split-vote record</h2>
     <p class="muted small" style="margin:0">Contested (non-unanimous) votes by issue area, taken directly from the City of Thornton's official 2026 Record of Votes. No labels or scores: see how each councilmember voted on the exact motions below.</p>
     <div class="issue-tabs" id="issue-tabs" role="tablist" aria-label="Issue areas"></div>
+    <div class="toggles" style="margin-top:0;margin-bottom:8px"><label><input type="checkbox" id="issue-hide-amend"> Hide amendment motions (main votes only)</label></div>
     <p class="small muted" id="issue-summary" style="margin:0 0 10px"></p>
     <div class="issue-grid">
       <div>
@@ -243,6 +246,14 @@ var METHOD = [
   "Some titles on the city's page are cut off mid-word. Where the same item appears in full elsewhere on the record, the full wording is used. The two long December 15 police technology motions are shortened to a summary of their scope. Items listed under a consent calendar are shortened descriptions."
 ];
 
+const AMEND_OF = {
+  6: "Amendment to: Dec 15 police technology budget votes (2026 7th and 2027 1st Budget Amendments, both passed 6-3)",
+  7: "Substitute amendment to: Dec 15 police technology restriction motion (failed 4-5) and budget votes (both passed 6-3)",
+  77: "Amendment to: Data center moratorium ordinance, First Reading (Sept 8, passed 5-4)",
+  78: "Amendment to: Data center moratorium ordinance, First Reading (Sept 8, passed 5-4)",
+  79: "Amendment to: Data center moratorium ordinance, First Reading (Sept 8, passed 5-4)",
+  81: "Amendment to: 2026 Budget 5th Amendment, First Reading (Sept 8, passed 7-2)"
+};
 var VOTES = D.RAW.map(function (r, idx) {
   var items = r[7] || [];
   var flips = (FLIPS[idx] || []).map(function (f) { return { member: f[0], item: f[1], earlierDate: f[2], earlier: f[3], later: f[4] }; });
@@ -250,7 +261,7 @@ var VOTES = D.RAW.map(function (r, idx) {
   return {
     date: r[0], special: r[1] === 1, title: r[2], result: RESULT_LABEL[r[3]],
     consent: (r[4] & 1) === 1, procedural: (r[4] & 2) === 2,
-    topics: topics, votes: r[6], items: items, flips: flips,
+    topics: topics, votes: r[6], items: items, flips: flips, amendOf: AMEND_OF[idx] || "",
     haystack: [r[2], items.join(" "), topics.join(" ")].join(" ").toLowerCase()
   };
 });
@@ -429,7 +440,7 @@ function barsHtml(rows, stacked, maxOverride) {
 }
 
 function itemHtml(v, flips) {
-  var h = esc(v.title);
+  var h = (v.amendOf ? '<span class="tag amend">Amendment</span> ' : "") + esc(v.title) + (v.amendOf ? '<span class="amend-note">' + esc(v.amendOf) + '</span>' : "");
   if (v.consent && v.items.length) {
     h += '<details class="items"><summary>' + v.items.length + " consent item" + (v.items.length === 1 ? "" : "s") + '</summary><ul class="items">' +
       v.items.map(function (it) { return "<li>" + esc(it) + "</li>"; }).join("") + "</ul></details>";
@@ -610,7 +621,9 @@ function renderIssues() {
   const motEl = document.getElementById("issue-motions");
   if (!tabsEl || !memEl || !motEl) return;
 
-  const allSplits = VOTES.filter(function (v) { return !v.procedural && isSplit(v.votes); });
+  const hideAmendEl = document.getElementById("issue-hide-amend");
+  const hideAmend = !!(hideAmendEl && hideAmendEl.checked);
+  const allSplits = VOTES.filter(function (v) { return !v.procedural && isSplit(v.votes) && (!hideAmend || !v.amendOf); });
 
   function votesForLens(lens) {
     if (!lens.topics) return allSplits;
@@ -659,7 +672,7 @@ function renderIssues() {
     const resCls = v.result === "Failed" ? "res-F" : "";
     return '<div class="issue-motion">' +
       '<div class="top"><span>' + esc(fmtDate(v.date)) + '</span><span><span class="split">' + esc(tally(v.votes)) + ', split</span> &middot; <span class="' + resCls + '">' + esc(v.result) + '</span></span></div>' +
-      '<div class="mtitle">' + esc(v.title) + '</div>' +
+      '<div class="mtitle">' + (v.amendOf ? '<span class="tag amend">Amendment</span> ' : '') + esc(v.title) + '</div>' + (v.amendOf ? '<span class="amend-note">' + esc(v.amendOf) + '</span>' : '') +
       '<div class="mvotes">' +
       (yesNames.length ? '<div><span class="v-Y">Yes (' + yesNames.length + '):</span> ' + esc(yesNames.join(", ")) + '</div>' : '') +
       (noNames.length ? '<div><span class="v-N">No (' + noNames.length + '):</span> ' + esc(noNames.join(", ")) + '</div>' : '') +
@@ -687,6 +700,8 @@ document.addEventListener("click", function (ev) {
   }
 });
 
+var issueHideAmendEl = document.getElementById("issue-hide-amend");
+if (issueHideAmendEl) issueHideAmendEl.addEventListener("change", renderIssues);
 renderIssues();
 })();
 </script>
