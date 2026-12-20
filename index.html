@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thornton City Council Vote Tracker, 2026</title>
+<meta name="description" content="Every recorded 2026 Thornton City Council vote from the official Record of Votes, filterable by councilmember, how each member voted, topic, outcome, and keyword.">
+<meta property="og:title" content="Thornton City Council Vote Tracker, 2026">
+<meta property="og:description" content="See how Thornton City Council voted in 2026. Filter every recorded vote by councilmember, vote cast, topic, and outcome. Compiled from the City's official Record of Votes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://votes.byrdforthornton.com/">
+<meta property="og:site_name" content="Thornton City Council Vote Tracker">
+<meta name="twitter:card" content="summary">
+<meta name="robots" content="index, follow">
+<style>
+:root{color-scheme:light;--ink:#16202b;--muted:#56616e;--line:#dfe4ea;--bg:#f4f6f8;--card:#fff;--brand:#12395f;--brand2:#1f5a92;--yes:#2e7d4f;--no:#c0392b;--other:#9aa5b1;--flip:#8a5a00;--flipbg:#fff4dc}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45;font-size:16px}
+a{color:var(--brand2)}
+header.site{background:var(--brand);color:#fff;padding:22px 16px 18px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header.site .wrap{padding:0}
+header.site h1{margin:0 0 6px;font-size:1.55rem;line-height:1.2}
+header.site p{margin:0 0 10px;color:#dbe6f1;font-size:.97rem}
+.notice{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:8px 12px;font-size:.88rem;color:#fff !important}
+main.wrap{padding-top:16px;padding-bottom:24px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+section.card h2{margin:0 0 10px;font-size:1.15rem}
+section.card h3{margin:0 0 8px;font-size:1rem}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.field label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px}
+select,input[type=search]{width:100%;min-height:44px;font-size:16px;padding:8px 10px;border:1px solid #b9c2cc;border-radius:8px;background:#fff;color:var(--ink)}
+.toggles{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:12px;align-items:center}
+.toggles label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;font-size:.95rem}
+.toggles input{width:20px;height:20px;accent-color:var(--brand2)}
+button{min-height:42px;padding:8px 16px;font-size:.95rem;border-radius:8px;border:1px solid var(--brand2);background:#fff;color:var(--brand2);cursor:pointer;font-weight:600}
+button.primary{background:var(--brand2);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fafbfc}
+.kpi .v{font-size:1.6rem;font-weight:700;line-height:1.1}
+.kpi .l{font-size:.9rem;font-weight:600;margin-top:2px}
+.kpi .d{font-size:.78rem;color:var(--muted);margin-top:2px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.legend{display:flex;gap:14px;font-size:.85rem;margin-bottom:8px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bar{display:grid;grid-template-columns:minmax(90px,34%) 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:.9rem}
+.bar .lab{overflow-wrap:anywhere}
+.track{display:flex;height:18px;background:#eef1f4;border-radius:4px;overflow:hidden}
+.track span{display:block;height:100%}
+.s-yes{background:var(--yes)}.s-no{background:var(--no)}.s-other{background:var(--other)}.s-main{background:var(--brand2)}
+.bar .val{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;vertical-align:top;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{font-size:.82rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);background:#fafbfc}
+td.date{white-space:nowrap}
+td.tally{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:.74rem;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:#f3f5f7;margin:1px 3px 1px 0;color:#33404d}
+.tag.consent{background:#e8f0fa;border-color:#c5d8ee}
+.tag.proc{background:#f1eef8;border-color:#d6cdec}
+.split{color:#9a4b00;font-weight:600}
+.v-Y{color:var(--yes);font-weight:700}.v-N{color:var(--no);font-weight:700}.v-P,.v-U,.v-A,.v-R{color:#5b4a8a;font-weight:600}
+.res-F{color:var(--no);font-weight:600}
+.flip{display:block;margin-top:4px;font-size:.84rem;color:var(--flip);background:var(--flipbg);border-radius:6px;padding:3px 7px}
+ul.items{margin:6px 0 0 18px;padding:0;font-size:.88rem;color:#33404d}
+ul.items li{margin:2px 0}
+details.items summary{cursor:pointer;font-size:.86rem;color:var(--brand2);margin-top:4px}
+.pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:8px 0}
+.pager .btns{display:flex;gap:8px}
+.cards{display:none}
+.vcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.vcard .top{display:flex;justify-content:space-between;gap:8px;font-size:.85rem;color:var(--muted)}
+.vcard .title{font-weight:600;margin:4px 0}
+.vcard .row{font-size:.9rem;margin-top:4px}
+.method li{margin:6px 0}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.links a{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none;background:#fafbfc}
+.links a b{display:block;color:var(--brand2)}
+footer.site{background:#e9edf1;border-top:1px solid var(--line);padding:16px;font-size:.88rem;color:#33404d}
+.empty{padding:16px;text-align:center;color:var(--muted)}
+@media (max-width:760px){
+  header.site h1{font-size:1.3rem}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .charts,.links{grid-template-columns:1fr}
+  .tablewrap{display:none}
+  .cards{display:block}
+  .filters{grid-template-columns:1fr 1fr}
+  .field.search{grid-column:1 / -1}
+  .bar{grid-template-columns:minmax(80px,38%) 1fr auto}
+}
+@media (max-width:400px){.filters{grid-template-columns:1fr}}
+@media print{header.site{background:#fff;color:#000}.notice{color:#000 !important;border-color:#999}.filters,.pager,button{display:none}}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <h1>Thornton City Council Vote Tracker, 2026</h1>
+    <p>Every recorded 2026 Thornton City Council vote from the official Record of Votes. Filter by councilmember, how each member voted, topic, outcome, and keyword.</p>
+    <p class="notice">Independent public-records tracker compiled from the City of Thornton's official 2026 Council Record of Votes. Not an official City of Thornton website.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card" aria-labelledby="h-filters">
+    <h2 id="h-filters">Filters</h2>
+    <div class="filters">
+      <div class="field"><label for="f-member">Councilmember</label><select id="f-member"></select></div>
+      <div class="field"><label for="f-vote" id="l-vote">Vote cast</label><select id="f-vote"></select></div>
+      <div class="field"><label for="f-topic">Topic</label><select id="f-topic"></select></div>
+      <div class="field"><label for="f-outcome">Outcome</label><select id="f-outcome"></select></div>
+      <div class="field search"><label for="f-query">Search</label><input type="search" id="f-query" placeholder="Search item text, e.g. annexation" autocomplete="off"></div>
+    </div>
+    <div class="toggles">
+      <label><input type="checkbox" id="f-proc" checked> Hide procedural votes</label>
+      <label><input type="checkbox" id="f-consent"> Hide consent calendar</label>
+      <label><input type="checkbox" id="f-flips"> Flipped previous vote</label>
+      <button type="button" id="f-reset">Reset</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-summary">
+    <h2 id="h-summary">Summary</h2>
+    <p id="summary" style="margin:0"></p>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section class="card" id="charts-all" aria-labelledby="h-charts">
+    <h2 id="h-charts">How the council voted</h2>
+    <div class="charts">
+      <div>
+        <h3>Yes and no votes by councilmember</h3>
+        <div class="legend"><span><i class="s-yes"></i>Yes</span><span><i class="s-no"></i>No</span></div>
+        <div id="chart-members"></div>
+      </div>
+      <div>
+        <h3>Votes by topic</h3>
+        <div id="chart-topics"></div>
+      </div>
+    </div>
+    <div style="margin-top:18px">
+      <h3>Votes against the majority, by councilmember</h3>
+      <p class="muted small" style="margin:0 0 6px">Counts yes or no votes cast on the losing side of the votes in view.</p>
+      <div id="chart-dissent"></div>
+    </div>
+  </section>
+
+  <section class="card" id="charts-single" aria-labelledby="h-single" hidden>
+    <h2 id="h-single"></h2>
+    <div class="charts">
+      <div>
+        <h3>Vote breakdown</h3>
+        <div id="chart-breakdown"></div>
+      </div>
+      <div>
+        <h3>Yes and no votes by topic</h3>
+        <div class="legend"><span><i class="s-yes"></i>Yes</span><span><i class="s-no"></i>No</span></div>
+        <div id="chart-mtopics"></div>
+      </div>
+    </div>
+    <p id="majority-line" style="margin:14px 0 0"></p>
+  </section>
+
+  <section class="card" id="votes-section" aria-labelledby="h-votes">
+    <h2 id="h-votes">Votes</h2>
+    <p class="muted small" id="votes-caption" style="margin:0 0 4px"></p>
+    <div class="pager"><span class="small muted" id="page-label-top"></span><div class="btns"><button type="button" class="prev">Previous</button><button type="button" class="next">Next</button></div></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Date</th><th>Item</th><th>Topics</th><th>Result</th><th id="th-last">Tally</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="pager"><span class="small muted" id="page-label-bottom"></span><div class="btns"><button type="button" class="prev">Previous</button><button type="button" class="next">Next</button></div></div>
+  </section>
+
+  <section class="card method" aria-labelledby="h-method">
+    <h2 id="h-method">Methodology and sources</h2>
+    <ul id="method-list"></ul>
+    <div class="links">
+      <a href="https://www.thorntonco.gov/government/mayor-council/council-meeting-information/council-record-votes" target="_blank" rel="noopener"><b>Thornton Council Record of Votes</b><span class="small muted">thorntonco.gov</span></a>
+      <a href="https://thorntonco.primegov.com/public/portal" target="_blank" rel="noopener"><b>Thornton meeting agendas and packets</b><span class="small muted">PrimeGov</span></a>
+    </div>
+  </section>
+</main>
+<footer class="site">
+  <div class="wrap">Independent public-records tracker compiled from the City of Thornton's official 2026 Council Record of Votes. Not an official City of Thornton website.</div>
+</footer>
+
+<script id="data" type="application/json">{"RAW":[["2026-12-15",0,"Motion to suspend Council's Rules of Order and Procedure to allow Councilmember Acunto to attend the meeting virtually.","P",2,[10],"YYYYYYYYN"],["2026-12-15",0,"Approval of the Agenda","P",2,[10],"YYYYYYYYY"],["2026-12-15",0,"A public hearing concerning an ordinance approving a Zoning Amendment to the Planned Development Standards and associated Overall Development Plan/Conceptual Site Plan of an existing Planned Development district for approximately 1.6 acres of land generally located northwest of West 101st Avenue and Quivas Street (Parkside Filing No. 7).","P",0,[5],"UUYYYYYUY"],["2026-12-15",0,"A public hearing concerning a resolution approving the Service Plan for the Flatiron Vistas Metropolitan District Nos. 1-3 and an Intergovernmental Agreement between the City and the Flatiron Vistas Metropolitan District Nos. 1-3 regarding the Service Plan for the District.","P",0,[5],"UUYYYYYUY"],["2026-12-15",0,"A public hearing concerning a resolution authorizing the submission of the Consolidated Annual Performance and Evaluation Report for the 2025 Community Development Block Grant program year.","P",0,[9,0],"YYYYYYYYY"],["2026-12-15",0,"Consent Calendar (4 items)","P",1,[4,9,8],"YYYYYYYYY",["Minutes","Monthly Financial Report for October 2026","Natural hazard mitigation plan agreement with Federal Heights and Northglenn","Appointing a member to the Election Commission"]],["2026-12-15",0,"Motion to restrict new police technology until community engagement and Council policy approval (Drone as First Responder, new ALPR, drone detection, Retail Crime Hub, Real-Time Crime Center)","F",0,[1],"NYNNNYNYY"],["2026-12-15",0,"Motion to amend by substitution (police technology policy): public meetings, written policy, Council review, deadlines, and public flight log","F",0,[1],"NNNYNNYNN"],["2026-12-15",0,"An ordinance adopting the seventh amendment to the 2026 Budget amending section one of Ordinance 3751, making appropriations for the City of Thornton, Colorado for the fiscal year 2026 for all funds except that appropriations for certain individual projects shall not lapse at year end but continue until the project is completed or canceled. (Second Reading) [Police equipment and technology]","P",0,[4,1],"YNYYYNYYN"],["2026-12-15",0,"An ordinance adopting the first amendment to the 2027 Budget amending section one of Ordinance 3792, making appropriations for the City of Thornton, Colorado for the fiscal year 2027 for all funds except that appropriations for certain individual projects shall not lapse at year end but continue until the project is completed or canceled. (Second Reading) [Police Drone as First Responder program]","P",0,[4,1],"YNYYYNYYN"],["2026-12-04",1,"Motion, pursuant to City Council Rules of Order and Procedure 4(l), to temporarily suspend the requirement that a health, weather, or other emergency exist in order for City Council to conduct a fully remote meeting, thereby allowing Council to conduct its special meeting on December 4th in a fully remote format.","P",2,[10],"YYYYYYYYY"],["2026-12-04",1,"An ordinance adopting the seventh amendment to the 2026 Budget amending section one of Ordinance 3751, making appropriations for the City of Thornton, Colorado for the fiscal year 2026 for all funds except that appropriations for certain individual projects shall not lapse at year end but continue until the project is completed or canceled. (First Reading) [Police equipment and technology]","P",0,[4,1],"YNYYYYYYY"],["2026-12-04",1,"An ordinance adopting the first amendment to the 2027 Budget amending section one of Ordinance 3792, making appropriations for the City of Thornton, Colorado for the fiscal year 2027 for all funds except that appropriations for certain individual projects shall not lapse at year end but continue until the project is completed or canceled. (First Reading) [Police Drone as First Responder program]","P",0,[4,1],"YNYYYYYYY"],["2026-12-01",0,"Approval of the Agenda","P",2,[10],"YYUYYYYYU"],["2026-12-01",0,"A resolution declaring December 1, 2026 as World AIDS Day in the City of Thornton, Colorado.","P",0,[9],"YYUYYYYYU"],["2026-12-01",0,"A public hearing concerning a resolution approving the Service Plan for the Thornton Sunrise Metropolitan District and an Intergovernmental Agreement between the City and the Thornton Sunrise Metropolitan District regarding the Service Plan for the District.","P",0,[5],"YYUYYYYYU"],["2026-12-01",0,"Consent Calendar (5 items)","P",1,[5,8],"YYUYYYYYU",["Minutes","Bellflower annexation (second reading)","Bellflower zoning amendment (second reading)","Council Rules of Order and Procedure (second reading)","Appointing a member to the Election Commission"]],["2026-11-10",0,"Approval of the Agenda as amended","P",2,[10],"YYYPYYYYY"],["2026-11-10",0,"A resolution recognizing Thornton youth for the creation of four murals celebrating Thornton’s history and future.","P",0,[9],"YYYPYYYYY"],["2026-11-10",0,"A resolution declaring November 2026 as National Native American Heritage Month in the City of Thornton, Colorado.","P",0,[9],"YYYPYYYYY"],["2026-11-10",0,"A resolution recognizing Diwali during November 2026 in the City of Thornton, Colorado.","P",0,[9],"YYYPYYYYY"],["2026-11-10",0,"A resolution honoring the life, service, and sacrifice of Lakewood Police Agent Nicholas Allen Graham and urging the State of Colorado to strengthen laws governing violent repeat offenders, sentencing, and parole.","P",0,[1],"YYYPYYYYY"],["2026-11-10",0,"A resolution adopting certain Findings of Fact for the annexation of certain unincorporated territory of approximately 39.153 acres of land situated in the west half of Section 20, Township 1 South, Range 67 West, County of Adams, State of Colorado, generally located north of East 140th Avenue and east of Holly Street and assigning the annexed property to Ward 3 (Bellflower Annexation).","P",0,[5],"YYYPYPYYY"],["2026-11-10",0,"An ordinance approving the Annexation of approximately 39.153 acres of land situated in the west half of Section 20, Township 1 South, Range 67 West, County of Adams, State of Colorado, generally located north of East 140th Avenue and east of Holly Street and assigning the annexed property to Ward 3 (Bellflower Annexation). (First Reading)","1",0,[5],"YYYPYPYYY"],["2026-11-10",0,"An ordinance approving a Zoning Amendment, with an associated Overall Development Plan and Planned Development Legacy Standards, for approximately 39.153 acres of land generally located north of East 140th Avenue and east of Holly Street (Bellflower Annexation). (First Reading)","1",0,[5],"YYYPYPYYY"],["2026-11-10",0,"A resolution approving a Conceptual Site Plan for a residential development on approximately 38 acres of land generally located north of East 140th Avenue and east of Holly Street (Bellflower Annexation).","P",0,[5,0],"YYYPYPYYY"],["2026-11-10",0,"Consent Calendar (10 items)","P",1,[4,9,3,2,6],"YYYPYYYYY",["Minutes","2027 budget appropriations (second reading)","City property tax levy (second reading)","2026 budget, sixth amendment (second reading)","Opioid settlement with Albertsons","Opioid settlement with Albertsons","Standley Lake and Clear Creek water quality sampling agreement","Upper Poudre watershed source water protection agreement extension","Firefighters Old Hire Pension Plan cost-of-living adjustment","Appointing a member to the Parks and Open Space Advisory Commission"]],["2026-11-10",0,"An ordinance repealing Ordinance 3748 and reenacting a new ordinance prescribing stormwater rates and charges for the operation and maintenance of the stormwater system for the City of Thornton, Colorado. (Second Reading)","P",0,[3],"YYYPYYYYY"],["2026-11-10",0,"An ordinance repealing Ordinance 3749 and reenacting an ordinance revising and prescribing sewer rates and charges and solid waste charges for the City of Thornton, Colorado. (Second Reading)","P",0,[3],"YYYPYYYYY"],["2026-11-10",0,"An ordinance repealing Ordinance 3750 and reenacting an ordinance revising and prescribing water rates and charges for the operation and maintenance of the water system for the City of Thornton, Colorado. (Second Reading)","P",0,[3],"YYYPYYYYY"],["2026-11-10",0,"An ordinance amending City Council’s Rules of Order and Procedure. (First Reading)","1",0,[8],"YYYPYYYYY"],["2026-11-10",0,"A resolution approving an Agreement for a Development Incentive between the City and Air Squared Group, LLC.","P",0,[5,4],"YYYPYYYYY"],["2026-10-27",0,"Approval of the Agenda as amended","P",2,[10],"YYYYYYYYY"],["2026-10-27",0,"A resolution declaring November 2026 as National Veterans and Military Families Month in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-10-27",0,"A resolution declaring November 2026 as National Entrepreneurship Month in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-10-27",0,"A resolution declaring October 2026 as Domestic Violence Awareness Month in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-10-27",0,"A resolution adopting a Pay Plan for Career Service employees of the City, for the calendar year 2027.","P",0,[4],"YYYYYYYYY"],["2026-10-27",0,"A resolution adopting a budget for the City of Thornton, Colorado, for the period beginning January 1, 2027, and ending December 31, 2027.","P",0,[4],"YYYYYYYYY"],["2026-10-27",0,"A resolution adopting a Pay Plan for Excluded employees of the City, for the calendar year 2027.","P",0,[4],"YYYYYYYYY"],["2026-10-27",0,"An ordinance making appropriations for the City of Thornton, Colorado, for the fiscal year 2027 for all operating funds and making appropriations for all capital improvement projects for the City of Thornton, Colorado, for the fiscal year beginning January 1, 2027","P",0,[4],"YYYYYYYYY"],["2026-10-27",0,"An ordinance providing for the tax levy upon all taxable property in the City for municipal purposes. (First Reading)","1",0,[4],"YYYYYYYYY"],["2026-10-27",0,"Consent Calendar (7 items)","P",1,[1,5,8],"YYYYYYYYY",["Minutes","School Resource Officer agreement (Adams 12 Five Star Schools)","School Resource Officer agreement (School District 27J)","School Resource Officer agreement (Stargate Charter School)","School Resource Officer agreement (Mapleton Public Schools, Adams County School District No. 1)","Quebec Highlands Metropolitan District dissolution","2027 City Council meeting schedule"]],["2026-10-27",0,"An ordinance approving a Zoning Amendment for approximately 55 acres of land generally located on the northeast and northwest corners of East 88th Avenue and Welby Road (Welby Station). (Second Reading)","P",0,[5],"YYYYUYYYN"],["2026-10-27",0,"An ordinance adopting the sixth amendment to the 2026 Budget amending section one of Ordinance 3751, making appropriations for the City of Thornton, Colorado for the fiscal year 2026 for all funds except that appropriations for certain individual projects shall not lapse at year end but continue until the project is completed or canceled.","P",0,[4],"YYYYYYYYY"],["2026-10-27",0,"An ordinance repealing Ordinance 3748 and reenacting a new ordinance prescribing stormwater rates and charges for the operation and maintenance of the stormwater system for the City of Thornton, Colorado. (First Reading)","1",0,[3],"NYYNYYYYY"],["2026-10-27",0,"An ordinance repealing Ordinance 3749 and reenacting an ordinance revising and prescribing sewer rates and charges and solid waste charges for the City of Thornton, Colorado. (First Reading)","1",0,[3],"NYYNYYYYY"],["2026-10-27",0,"An ordinance repealing Ordinance 3750 and reenacting an ordinance revising and prescribing water rates and charges for the operation and maintenance of the water system for the City of Thornton, Colorado. (First Reading)","1",0,[3],"NYYNYYYYY"],["2026-10-27",0,"TASHCO - Approval of Agenda","P",2,[10],"PYYYYYYYY"],["2026-10-27",0,"TASHCO - Approval of Minutes","P",2,[10],"PYYYYYYYY"],["2026-10-27",0,"TASHCO - A resolution adopting a budget for the Thornton Arts, Sciences and Humanities Council, Inc. beginning January 1, 2027, and ending December 31, 2027.","P",0,[4,9],"PYYYYYYYY"],["2026-10-27",0,"TDA - Approval of Agenda","P",2,[10],"PYYYYYYYY"],["2026-10-27",0,"TDA - Approval of Minutes","P",2,[10],"PYYYYYYYY"],["2026-10-27",0,"TDA - A resolution adopting a budget for the Thornton Development Authority beginning January 1, 2027, and ending December 31, 2027, and appropriating the funds for expenditure in 2027.","P",0,[4,5],"PYYYYYYYY"],["2026-10-27",0,"GID - Approval of Agenda","P",2,[10],"PYYYYYYYY"],["2026-10-27",0,"GID - Approval of Minutes","P",2,[10],"PYYYYYYYY"],["2026-10-27",0,"GID - A resolution adopting a budget for the City of Thornton 136th Avenue General Improvement District beginning January 1, 2027, and ending December 31, 2027, and appropriating the funds for expenditure in 2027.","P",0,[4],"PYYYYYYYY"],["2026-10-27",0,"GID - A resolution providing for the tax levy upon all taxable property in the 136th Avenue General Improvement District of the City of Thornton, Colorado, for the purpose of financing interchange construction.","P",0,[4,7],"PYYYYYYYY"],["2026-10-27",0,"E911 - Approval of Agenda","P",2,[10],"PYYYYYYYY"],["2026-10-27",0,"E911 - Approval of Minutes","P",2,[10],"PYYYYYYYY"],["2026-10-27",0,"E911 - A resolution adopting the 2027 Budget for the City of Thornton Emergency Telephone Service Authority beginning January 1, 2027, and ending December 31, 2027, and appropriating the funds for expenditure in 2027.","P",0,[4,1],"PYYYYYYYY"],["2026-10-13",0,"Approval of the Agenda as amended","P",2,[10],"YYYYPYYYY"],["2026-10-13",0,"A resolution declaring October 2026 as Attention-Deficit/Hyperactivity Disorder Awareness Month in the City of Thornton, Colorado.","P",0,[9],"YYYYPYYYY"],["2026-10-13",0,"A resolution declaring October 2026 as National Breast Cancer Awareness Month in the City of Thornton, Colorado.","P",0,[9],"YYYYPYYYY"],["2026-10-13",0,"A resolution declaring October 2026 as National Arts and Humanities Month in the City of Thornton, Colorado.","P",0,[9],"YYYYPYYYY"],["2026-10-13",0,"A public hearing concerning an ordinance approving a Zoning Amendment for approximately 55 acres of land generally located on the northeast and northwest corners of East 88th Avenue and Welby Road (Welby Station).","P",0,[5],"YYYYPYYYN"],["2026-10-13",0,"Consent Calendar (8 items)","P",1,[4,5,8,0,9],"YYYYPYYYY",["Minutes","Monthly Financial Report for August 2026","Three-mile annexation plan for land in Adams and Weld Counties","Municipal Court fine and fee schedule","Municipal Court video services agreement","Appointing members to the Thornton Arts, Sciences and Humanities Council Board of Directors","DOLA Division of Housing down payment assistance application","Appointing a member to the Planning Commission and Board of Adjustment"]],["2026-10-13",0,"A motion to request the City Manager to present a report to the City Council at the November 10, 2026 Council Update on options to support Thornton Police Officers during high risk calls.","P",0,[1],"YYYYPYYYY"],["2026-09-22",0,"Approval of the Agenda","P",2,[10],"PYYYYPYYY"],["2026-09-22",0,"A resolution declaring September 15 through October 15, 2026, as Hispanic Heritage Month in the City of Thornton, Colorado.","P",0,[9],"PYYYYYYYY"],["2026-09-22",0,"A resolution declaring October 4 through October 10, 2026, as National Fire Prevention Week.","P",0,[2],"PYYYYYYYY"],["2026-09-22",0,"Consent Calendar (8 items)","P",1,[4,6,9,5],"PYYYYYYYY",["Minutes","Monthly Financial Report for July 2026","RII-DII Business Improvement District 2027 operating plan and budget","Parks and Recreation Master Plan","Arts and Culture Master Plan 2026 to 2030","Three youth event sponsorship requests from Mapleton Early Career Prep, Academy High School, and Future Forward at Bollman students","Appointing a member to the Parks and Open Space Advisory Commission","Annexation petition receipt (Bellflower)"]],["2026-09-22",0,"An ordinance establishing a temporary moratorium on the submission, acceptance, processing, or approval of any applications to the City of Thornton for any permit, license, plan approval, or other type of approval related to new or expanding of data centers.","P",0,[5],"PYYNNYNYY"],["2026-09-22",0,"An ordinance adopting the fifth amendment to the 2026 Budget amending section one of Ordinance 3751, making appropriations for the City of Thornton, Colorado for the fiscal year 2026 for all funds except that appropriations for certain individual projects shall not lapse at year end but continue until the project is completed or canceled.","P",0,[4],"PYYYYYYYN"],["2026-09-08",0,"Approval of the Agenda","P",2,[10],"YYYYYYYYY"],["2026-09-08",0,"A resolution declaring September 11 - 13, 2026 as Rosh Hashanah in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-09-08",0,"A resolution declaring September 20 - 21, 2026 as Yom Kippur in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-09-08",0,"Consent Calendar (4 items)","P",1,[5,7],"YYYYYYYYY",["Minutes","Creekside Gardens annexation (second reading)","Creekside Gardens zoning amendment (second reading)","Quebec Street intersection expansion funding agreement (Parterre)"]],["2026-09-08",0,"An ordinance establishing a temporary moratorium on the submission, acceptance, processing, or approval of any applications to the City of Thornton for any permit, license, plan approval, or other type of approval related to new or expanding of data centers. (First Reading) Motion to amend the moratorium from 12 months to six months.","F",0,[5],"YNNYNNYNN"],["2026-09-08",0,"Motion to amend section five of the ordinance with two changes. First, remove phrase \"if directed to do so by City Council\" and add the following elements to section five: \"within 90 days of the effective date of this ordinance staff shall present to City Council an initial regulatory gap analysis and \"within 180 days within the effective date of this ordinance staff shall present permanent regulations for consideration by Council.\"","F",0,[5],"YNNYYNYNN"],["2026-09-08",0,"Motion to amend the ordinance by removing the word \"submission\" from the title and from section two and by adding language to section two clarifying that the moratorium does not prohibit pre-application meetings, conceptual discussions, technical consultations, or other non-binding review of city staff.","F",0,[5],"YNNYYNYNN"],["2026-09-08",0,"An ordinance establishing a temporary moratorium on the submission, acceptance, processing, or approval of any applications to the City of Thornton for any permit, license, plan approval, or other type of approval related to new or expanding of data centers. (First Reading)","1",0,[5],"NYYNNYNYY"],["2026-09-08",0,"An ordinance adopting the fifth amendment to the 2026 Budget amending section one of Ordinance 3751, making appropriations for the City of Thornton, Colorado for the fiscal year 2026 for all funds except that appropriations for certain individual projects shall not lapse at year end but continue until the project is completed or canceled. (First Reading) Motion to remove the police training facility's storage shed from this budget amendment and consideration after follow-up from staff about the details of this shed.","F",0,[4,1],"NYNNYYNYN"],["2026-09-08",0,"An ordinance adopting the fifth amendment to the 2026 Budget amending section one of Ordinance 3751, making appropriations for the City of Thornton, Colorado for the fiscal year 2026 for all funds except that appropriations for certain individual projects shall not lapse at year end but continue until the project is completed or canceled. (First Reading)","1",0,[4],"YYYYYNYYN"],["2026-08-25",0,"Approval of the Agenda","P",2,[10],"YPYYYYYYY"],["2026-08-25",0,"A resolution declaring August 26, 2026 as Women’s Equality Day in the City of Thornton, Colorado.","P",0,[9],"YPYYYYYYY"],["2026-08-25",0,"A resolution declaring the week of September 6 - 12, 2026, as National Suicide Prevention Week and the month of September as National Suicide Prevention Month in the City of Thornton, Colorado.","P",0,[9],"YPYYYYYYY"],["2026-08-25",0,"A resolution adopting certain Findings of Fact for the annexation of certain unincorporated territory of approximately 26 acres of land situated in the southeast quarter of Section 22, Township 1 South, Range 68 West of the sixth Principal Meridian, County of Adams, State of Colorado, generally located on the southwest corner of East 140th Avenue and Washington Street and assigning the annexed property to Ward 4 (Creekside Gardens Annexation).","P",0,[5],"YPYYYYYYY"],["2026-08-25",0,"An ordinance concerning the Annexation of approximately 26 acres of land situated in the southeast quarter of Section 22, Township 1 South, Range 68 West of the sixth Principal Meridian, County of Adams, State of Colorado, generally located on the southwest corner of East 140th Avenue and Washington Street and assigning the annexed property to Ward 4 (Creekside Gardens Annexation). (First Reading)","1",0,[5],"YPYYYYYYY"],["2026-08-25",0,"An ordinance concerning a Zoning Amendment, with an associated Overall Development Plan and Planned Development Standards, for approximately 29 acres of land generally located on the southwest corner of East 140th Avenue and Washington Street (Creekside Gardens Annexation). (First Reading)","1",0,[5],"YPYYYYYYY"],["2026-08-25",0,"A resolution concerning a Conceptual Site Plan for a mixed-use development on approximately 26 acres of land generally located on the southwest corner of East 140th Avenue and Washington Street (Creekside Gardens Annexation).","P",0,[5,0],"YPYYYYYYY"],["2026-08-25",0,"Consent Calendar (8 items)","P",1,[8,4,3,9,1],"YPYYYYYYY",["Minutes","City Code alignment with state law after Colorado Supreme Court ruling (second reading)","2026 budget, fourth amendment (second reading)","Water Enterprise Revenue Bonds, Series 2026, issuance and sale (second reading)","Water Enterprise Revenue Bonds, Series 2026, competitive sale","Three event sponsorship requests from Romito Foundation, Almost Home Inc., and Rocky Mountain Partnership","Memorandum of Understanding with the ATF","Appointing a member to the Thornton Active Adult Board"]],["2026-08-25",0,"An ordinance amending Chapter 6: Animals of the City Code. (Second Reading)","P",0,[9],"YPYYYYYYY"],["2026-08-25",0,"An ordinance submitting to the registered electors of the City of Thornton, Colorado, proposed amendments to Section 4.5 of the Thornton City Charter regarding vacancies to require that any member of the Thornton City Council, including the Mayor, shall be deemed to have resigned and vacated the member’s office upon formally declaring candidacy for any elected office other than Thornton City Councilmember or Mayor. (Second Reading)","P",0,[8],"YPYYYNYNN"],["2026-08-25",0,"A resolution calling a Special Municipal Election on November 3, 2026 for the purpose of submitting to the Thornton electors a proposed Charter amendment question.","P",0,[8],"YPYYYNYNN"],["2026-08-25",0,"A resolution supporting the ballot question that City Council has referred to the voters at the November 3, 2026, Special Municipal Election to provide for an automatic vacancy and resignation upon a Councilmember, including the Mayor, formally declaring candidacy for another elected office not on City Council.","P",0,[8],"YPYYYNYNN"],["2026-08-25",0,"A resolution appointing Jessica Whitney as Interim City Attorney for the City of Thornton and approving the associated Employment Agreement.","P",0,[8],"YPYYYYYYY"],["2026-08-11",0,"Approval of the Agenda","P",2,[10],"YYYYPYYYY"],["2026-08-11",0,"A resolution commending Stacey Flint for her service on the Thornton Arts, Sciences and Humanities Council, Inc. Board of Directors.","P",0,[9],"YYYYYYYYY"],["2026-08-11",0,"Consent Calendar (6 items)","P",1,[8,3,4,2],"YYYYYYYYY",["Minutes","City Code alignment with state law after Colorado Supreme Court ruling (first reading)","Water Enterprise Revenue Bonds, Series 2026, issuance and sale (first reading)","Firefighters Old Hire Pension Plan annual report","Mile High Flood District drainage restoration agreement (Grange Hall Creek)","Severance emergency raw water connection agreement"]],["2026-08-11",0,"A resolution repealing and reenacting Council Policy 4.2 on Council Policy Direction.","P",0,[8],"YYYYYYYYY"],["2026-08-11",0,"An ordinance amending Chapter 6: Animals of the City Code. (First Reading)","1",0,[9],"YYYYYYYYY"],["2026-08-11",0,"An ordinance adopting the fourth amendment to the 2026 Budget amending section one of Ordinance 3751, making appropriations for the City of Thornton, Colorado for the fiscal year 2026 for all funds except that appropriations for certain individual projects shall not lapse at year-end but continue until the project is completed or canceled. (First Reading)","1",0,[4],"YYYYYYYYY"],["2026-08-11",0,"An ordinance adopting the fourth amendment to the 2026 Budget amending section one of Ordinance 3751, making appropriations for the City of Thornton, Colorado for the fiscal year 2026 for all funds except that appropriations for certain individual projects shall not lapse at year-end but continue until the project is completed or canceled. (First Reading)","1",0,[4],"YYYYYYYYY"],["2026-08-11",0,"A resolution approving an Intergovernmental Agreement between the Adams County Clerk and Recorder and the City providing for the November 3, 2026 Thornton Special Municipal Election to be held as part of the coordinated mail ballot election to be conducted by the Adams County Clerk and Recorder.","P",0,[8],"YYYYYYYYY"],["2026-08-11",0,"TDA - Approval of Agenda","P",2,[10],"YYYYYYYYY"],["2026-08-11",0,"TDA - Approval of Minutes","P",2,[10],"YYYYYYYYY"],["2026-08-11",0,"TDA - A resolution authorizing conveyance of property from the Thornton Development Authority to the City of Thornton for the construction of the Thornton Parkway Multimodal Path from I-25 to Grant Street.","P",0,[7,5],"YYYYYYYYY"],["2026-07-28",0,"Approval of the Agenda","P",2,[10],"YYYYPYYYY"],["2026-07-28",0,"A resolution commending Peter Duong for his service on the Thornton Arts, Sciences and Humanities Council, Inc. Board of Directors.","P",0,[9],"YYYYPYYYY"],["2026-07-28",0,"A resolution conveying the City Council's gratitude and appreciation to Charlton Kent Moorman on his retirement from the City.","P",0,[9],"YYYYPYYYY"],["2026-07-28",0,"A resolution declaring August 2026 as National Immunization Awareness Month in the City of Thornton, Colorado.","P",0,[9],"YYYYPYYYY"],["2026-07-28",0,"Motion to table the discussion (below)","F",2,[10],"YNNYPNYNN"],["2026-07-28",0,"Motion directing staff to present preliminary findings on language access in Thornton at a future Planning Session","P",0,[9],"NYYNPYNYY"],["2026-07-28",0,"A public hearing concerning a resolution approving and authorizing submission of the 2026 Annual Action Plan and the associated projects for Community Development Block Grant funding.","P",0,[9,0],"YYYYPYYYY"],["2026-07-28",0,"A public hearing concerning the revoking and reassigning the City’s 2024 and 2025 Private Activity Bonds and authorizing the assignment of the City’s 2026 Private Activity Bonds.","P",0,[0,4],"YYYYPYYYY"],["2026-07-28",0,"A resolution revoking and reassigning the City’s 2024 Private Activity Bond allocation to Maiker Housing Partners for the benefit of Related Affordable LLC and the Colorado Housing and Finance Authority pursuant to the Colorado Private Activity Bond Ceiling Allocation Act.","P",0,[0,4],"YYYYPYYYY"],["2026-07-28",0,"A resolution revoking and reassigning the City’s 2025 Private Activity Bond allocation to Maiker Housing Partners and to Maiker Housing Partners for the benefit of Reuter Walton pursuant to the Colorado Private Activity Bond Ceiling Allocation Act.","P",0,[0,4],"YYYYPYYYY"],["2026-07-28",0,"A resolution authorizing the assignment of the City’s 2026 Private Activity Bond allocation to Maiker Housing Partners for the benefit of Related Affordable LLC and Maiker Housing Partners for the benefit of Reuter Walton pursuant to the Colorado Private Activity Bond Ceiling Allocation Act.","P",0,[0,4],"YYYYPYYYY"],["2026-07-28",0,"Consent Calendar (10 items)","P",1,[4,5,7,8],"YYYYPYYYY",["Minutes","Monthly Financial Report for May 2026","Independent auditor report for 2025","Sunrise annexation (second reading)","Sunrise zoning amendment (second reading)","152nd and Washington ROW annexation (second reading)","152nd and Washington ROW zoning amendment (second reading)","2026 budget, third amendment (second reading)","Council expense reimbursement policy (second reading)","Easements to Prairie SWD Co. on Thornton Farms"]],["2026-07-14",0,"Approval of the Agenda","P",2,[10],"PPYYYPYYY"],["2026-07-14",0,"A resolution conveying the City Council's gratitude and appreciation to John Orr on his retirement from the City.","P",0,[9],"PPYYYYYYY"],["2026-07-14",0,"A resolution recognizing July 2026 as Disability Pride Month in the City of Thornton, Colorado.","P",0,[9],"PPYYYYYYY"],["2026-07-14",0,"A resolution recognizing July 2026 as Parks and Recreation Month and July 17, 2026, as Parks and Recreation Professionals Day in the City of Thornton, Colorado.","P",0,[6,9],"PPYYYYYYY"],["2026-07-14",0,"A resolution adopting certain Findings of Fact for the annexation of certain unincorporated territory of approximately 87 acres of land situated in the east half of the west half of Section 5, Township 2 South, Range 67 West of the sixth Principal Meridian, County of Adams, State of Colorado, generally located south of East 120th Avenue and east of Holly Street and assigning the annexed property to Ward 3 (Sunrise Annexation).","P",0,[5],"PPYYYPYYY"],["2026-07-14",0,"An ordinance concerning the Annexation of approximately 87 acres of land situated in the east half of the west half of Section 5, Township 2 South, Range 67 West of the sixth Principal Meridian, County of Adams, State of Colorado, generally located south of East 120th Avenue and east of Holly Street and assigning the annexed property to Ward 3 (Sunrise Annexation). (First Reading)","1",0,[5],"PPYYYPYYY"],["2026-07-14",0,"An ordinance approving a Zoning Amendment, with an associated Overall Development Plan and Planned Development Standards, for approximately 88 acres of land generally located south of East 120th Avenue and east of Holly Street (Sunrise Annexation). (First Reading)","1",0,[5],"PPYYYPYYY"],["2026-07-14",0,"A resolution approving a Conceptual Site Plan for a residential development on approximately 86 acres of land generally located south of East 120th Avenue and east of Holly Street (Sunrise Annexation).","P",0,[5,0],"PPYYYPYYY"],["2026-07-14",0,"A resolution conditionally approving the Service Plan for the Thornton Sunrise Metropolitan District and an Intergovernmental Agreement between the City and the Thornton Sunrise Metropolitan District regarding the Service Plan for the District.","P",0,[5],"PPYYYPYYY"],["2026-07-14",0,"A resolution adopting the adoption of certain Findings of Fact for the annexation of certain unincorporated territory of approximately 4.08 acres of land situated (eight parcels) in part of the southeast quarter of Section 10, the west half of Section 11, the northwest quarter of section 14 and the northeast quarter of Section 15, Township 1 south, Range 68 west of the sixth Principal Meridian, County of Adams, State of Colorado, generally located along Washington Street at East 152nd Avenue and East 160th Avenue and assigning the annexed property to Ward 4 (152nd and Washington ROW Annexation).","P",0,[5,7],"PPYYYPYYY"],["2026-07-14",0,"An ordinance approving the Annexation of eight City-owned parcels of right-of-way along Washington Street at East 152nd Avenue and East 160th Avenue totaling approximately four acres of land (152nd and Washington ROW Annexation). (First Reading)","1",0,[5,7],"PPYYYPYYY"],["2026-07-14",0,"An ordinance approving a Zoning Amendment for eight City-owned parcels of Right-of-Way along Washington Street at East 152nd Avenue and East 160th Avenue to zone the properties Development Reserve (152nd and Washington ROW Annexation). (First Reading)","1",0,[5,7],"PPYYYPYYY"],["2026-07-14",0,"Consent Calendar (8 items)","P",1,[5,7,2,8,9],"PPYYYPYYY",["Minutes","Dodge Ranch zoning amendment (second reading)","128th Avenue and Riverdale Road intersection agreement with Adams County","CDOT Riverdale Road solar lighting and striping agreement","Fire emergency services automatic aid agreement amendment","Annexation petition receipt (Creekside Gardens)","Vote center facilities use agreement with Adams County","Two event sponsorship requests from Stout Street Foundation and The Naloxone Project"]],["2026-07-14",0,"A resolution authorizing the distribution of the 2026 Thornton Assistance Funds to nonprofit organizations that help Thornton residents meet their basic needs and enhance their ability to be self-sufficient.","P",0,[9],"PPYYYPYYN"],["2026-07-14",0,"An ordinance adopting the third amendment to the 2026 Budget amending section one of Ordinance 3751, making appropriations for the City of Thornton, Colorado for the fiscal year 2026 for all funds except that appropriations for certain individual projects shall not lapse at year end but continue until the project is completed or canceled. (First Reading)","1",0,[4],"PPYYYPYYY"],["2026-07-14",0,"An ordinance amending Ordinance 3681 regarding the City Council Policy for Reimbursement of Expenses for Travel, Training, Subsistence, and other Business Expenses. (First Reading)","1",0,[8],"PPYYYPYYY"],["2026-07-14",0,"A resolution repealing and replacing Council Policies 5.1 and 5.3 regarding Education Foundation Funding and Youth Event Funding and adding Non-Profit Funding to consolidate into one policy regarding sponsorships.","P",0,[9,8],"PPYYYPYYY"],["2026-07-14",0,"A resolution amending Council Policy 4.1 to establish recreation and community engagement benefits for current and former Mayors, Councilmembers, and immediate family members.","P",0,[8,6],"PPYYYPYYY"],["2026-07-14",0,"A resolution adopting the Council Policy on Informal Ward Meetings hosted by a Councilmember.","P",0,[8],"PPYYYPYYY"],["2026-06-09",0,"Motion to add a resolution recognizing June 15 - 21, 2026 as National Waste and Recycling Workers Week to this evening’s Agenda as Item 7B","P",2,[10],"YYYYYYYYY"],["2026-06-09",0,"Motion to remove Action Item 14A.","P",2,[10],"YYYYYNYNN"],["2026-06-09",0,"Approval of the Agenda as amended","P",2,[10],"YYYYYNYYN"],["2026-06-09",0,"A resolution declaring June 19, 2026 as Juneteenth in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-06-09",0,"A resolution recognizing June 15-21, 2026 as National Waste and Recycling Workers Week in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-06-09",0,"A public hearing concerning an ordinance approving a Zoning Amendment for approximately 29 acres of land generally located on the northeast corner of East 112th Avenue and York Street (Dodge Ranch).","P",0,[5],"YYYYYYYAY"],["2026-06-09",0,"A public hearing concerning an ordinance amending Section 10-61 of the Thornton City Code regarding work exempt from a building permit and creating new Sections 10-182 and 10-183 to adopt by reference the Colorado Model Electric Ready and Solar Ready Code pursuant to State Law. (Second Reading)","P",0,[5],"YYYYYYYYY"],["2026-06-09",0,"Consent Calendar (6 items)","P",1,[4,7,5,8],"YYYYYYYYY",["Minutes","Monthly Financial Report for April 2026","Careless driving and electric assisted bicycle code amendments (second reading)","Annexation petition receipt (East 152nd Avenue and Washington Street)","Annexation petition receipt (Sunrise)","Colorado Municipal League and National League of Cities voting delegates"]],["2026-06-09",0,"An ordinance amending Article II of Chapter 18 of the City of Thornton Municipal Code to supplement the adoption of a Fast-Track permitting process for qualified affordable housing projects. (Second Reading)","P",0,[0,5],"YYYNYYNYY"],["2026-05-26",0,"Approval of the Agenda","P",2,[10],"YYPYYYPYY"],["2026-05-26",0,"A resolution conveying the City Council's gratitude and appreciation to Pete Brezall on his retirement from the City.","P",0,[9],"YYPYYYPYY"],["2026-05-26",0,"A resolution declaring June 2026 as LGBTQIA+ Pride Month in the City of Thornton, Colorado.","P",0,[9],"YYPYYYPYY"],["2026-05-26",0,"A resolution adopting fast-tracking review processes for qualified housing choice projects as a part of the city’s commitment to Proposition 123.","P",0,[0,5],"YYPYYYPYY"],["2026-05-26",0,"An ordinance amending Article II of Chapter 18 of the City of Thornton Municipal Code to supplement the adoption of a Fast-Track permitting process for qualified affordable housing projects. (First Reading)","1",0,[0,5],"YYPYYYPYY"],["2026-05-26",0,"Consent Calendar (2 items)","P",1,[8],"YYPYYYPYY",["Minutes","Liquor licensing code amendments (second reading)"]],["2026-05-26",0,"An ordinance amending Section 38-523(HHH): Careless Driving and Section 38-645: Operation of Motor Vehicles and Recreational Vehicles Generally; and repealing and replacing Section 38-641: Definitions: Electrical Assisted Bicycle. (First Reading)","1",0,[7],"YYPYYYPYY"],["2026-05-12",0,"Approval of the Agenda as amended","P",2,[10],"PYYYYPYYY"],["2026-05-12",0,"A resolution recognizing and honoring graduating students entering military service.","P",0,[9],"PYYYYYYYY"],["2026-05-12",0,"A resolution recognizing the City of Thornton's 2025 Employees and Teams of the Year.","P",0,[9],"PYYYYYYYY"],["2026-05-12",0,"A resolution recognizing May 17-23, 2026 as National Public Works Week in the City of Thornton, Colorado.","P",0,[9],"PYYYYYYYY"],["2026-05-12",0,"A resolution recognizing May 4 - 8, 2026 as Teacher Appreciation Week in the City of Thornton, Colorado.","P",0,[9],"PYYYYYYYY"],["2026-05-12",0,"Consent Calendar (5 items)","P",1,[1,2,8,3],"PYYYYYYYY",["Minutes","Fireworks prohibition ordinance (Chapter 38-214) (second reading)","Liquor licensing code amendments (first reading)","Tuck Ditch easement vacation (Mapleton Explore School)","Adams County Sheriff DNA laboratory services agreement"]],["2026-05-12",0,"An ordinance amending Section 10-61 of the Thornton City Code regarding work exempt from a building permit and creating new Sections 10-182 and 10-183 to adopt by reference the Colorado Model Electric Ready and Solar Ready Code pursuant to State Law. (First Reading)","1",0,[5],"PYYYYYYYY"],["2026-05-12",0,"TDA - Approval of Agenda","P",2,[10],"PYYYYYYYY"],["2026-05-12",0,"TDA - Approval of Minutes","P",2,[10],"PYYYYYYYY"],["2026-05-12",0,"TDA - A resolution approving an Intergovernmental Cooperation Agreement between the Thornton Development Authority and the Mile High One Metropolitan District regarding Tax Increment Revenues derived from the District’s Mill Levy.","P",0,[5,4],"PYYYYYYYY"],["2026-04-28",0,"Approval of the Agenda","P",2,[10],"YYYYYYYYY"],["2026-04-28",0,"A resolution recognizing May 8, 2026 as Early Care and Education Provider Appreciation Day in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-04-28",0,"A resolution declaring May 2026 as Jewish Heritage Month in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-04-28",0,"A resolution declaring May 2026 as Asian American and Pacific Islander Heritage Month in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-04-28",0,"A resolution declaring May 2026 as Mental Health Awareness Month in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-04-28",0,"A resolution declaring the week of May 11 through May 17, 2026 as National Police Week in the City of Thornton, Colorado.","P",0,[1,9],"YYYYYYYYY"],["2026-04-28",0,"A public hearing concerning a resolution approving a Conceptual Site Plan in the Community Retail Zone District for the addition of a restaurant generally located at the southeast corner of Thornton Parkway and Huron Street (Schweitzer Subdivision, Blo…","P",0,[5],"YYYYYYYYR"],["2026-04-28",0,"A public hearing concerning a resolution approving a Conceptual Site Plan for Planning Area 5A of the Parterre Subdivision, generally located at the southwest corner of E-470 and Quebec Street (Parterre Subdivision - Amendment No.1).","P",0,[5],"YYYYYYYYY"],["2026-04-28",0,"Consent Calendar (6 items)","P",1,[4,9,3],"YYYYYYYYY",["Minutes","Monthly Financial Report for February 2026","2026 budget, second amendment","A Youth Event Funding Request from Pathways Future Center School","Metro Water Recovery Board reappointment (Jason O’Shea)","Appointing members to the Thornton Arts, Sciences and Humanities Council Board of Directors"]],["2026-04-28",0,"An ordinance repealing and replacing Chapter 38-214. (First Reading)","1",0,[1,2],"YYYYYYYYY"],["2026-04-14",0,"Approval of the Agenda","P",2,[10],"YYYYPPYYY"],["2026-04-14",0,"A resolution declaring the month of April 2026 as Child Abuse Prevention and Awareness Month in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-04-14",0,"A resolution declaring April 2026 as Autism Acceptance Month in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-04-14",0,"A resolution declaring April 2026 as Arab American Heritage Month in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-04-14",0,"A resolution recognizing April 22, 2026 as Earth Day in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-04-14",0,"Consent Calendar (5 items)","P",1,[8,4,9],"YYYYYYYYY",["Minutes","Parks, open space, and trail hours ordinance (Sections 46-37 and 46-40) (second reading)","2026 budget, first amendment (second reading)","Four Youth Event Funding Requests and an event sponsorship request from the Denver Regional Council of Governments","Opioid manufacturer and distributor settlements"]],["2026-04-14",0,"An ordinance adopting the second amendment to the 2026 Budget amending section one of Ordinance 3751, making appropriations for the City of Thornton, Colorado for the fiscal year 2026 for all funds except that appropriations for certain individual projects shall not lapse at year end but continue until the project is completed or canceled. (First Reading)","1",0,[4],"YYYYYYYYY"],["2026-03-31",0,"Approval of the Agenda","P",2,[10],"YYYYYYYYY"],["2026-03-31",0,"A resolution commending board and commission members for their dedication and service to the City.","P",0,[9],"YYYYYYUYY"],["2026-03-31",0,"A public hearing concerning a resolution approving the Service Plan for the Thornton Commons Metropolitan District and an Intergovernmental Agreement between the City and the Thornton Commons Metropolitan District regarding the Service Plan for the District.","P",0,[5],"YYYYYYPYY"],["2026-03-31",0,"Consent Calendar (8 items)","P",1,[4,9,5,1,7,8],"YYYYYYYYY",["Minutes","Monthly Financial Report for January 2026","Event sponsorship funding requests from Bullying Recovery Resource Center, Food for Hope, Laradon, The Arc of Adams County, and Almost Home Inc.","Right-of-way use agreement with Forged Fiber 37","Right-of-way use agreement with Ripple Fiber","Colorado Metropolitan Auto Theft Task Force agreement","Jasmine Street traffic calming agreement with Adams County","Appointing and reappointing members to the Building Code Advisory Board, Businesses of Thornton Advisory Commission, Parks and Open Space Advisory Commission, Planning Commission and Board of Adjustment, and Thornton Active Adult Board"]],["2026-03-31",0,"A resolution adopting the Environmental Sustainability Master Plan for the City of Thornton.","P",0,[9],"NYYNYYYYY"],["2026-03-31",0,"An ordinance amending Sections 46-37 and 46-40 of the Thornton City Code. (First Reading)","1",0,[6],"YYYYYYYYY"],["2026-03-31",0,"An ordinance adopting the first amendment to the 2026 Budget amending section one of Ordinance 3751, making appropriations for the City of Thornton, Colorado for the fiscal year 2026 for all funds except that appropriations for certain individual projects shall not lapse at year end but continue until the project is completed or canceled. (First Reading)","1",0,[4],"YYYYYYYYY"],["2026-03-31",0,"A resolution of the City Council of the Thornton, Colorado, authorizing the City Attorney to initiate or join litigation against the State of Colorado challenging the constitutionality of certain land use legislation and related executive orders which threaten home rule authority.","P",0,[8],"YYYYYYYYY"],["2026-03-31",0,"TASHCO - Approval of Agenda","P",2,[10],"YYYYYYYYY"],["2026-03-31",0,"TASHCO - Approval of Minutes","P",2,[10],"YYYYYYYYY"],["2026-03-31",0,"TASHCO - A resolution approving a fifth amendment to the bylaws of the Thornton Arts, Sciences and Humanities Council, Inc. of the City of Thornton.","P",0,[9,8],"YYYYYYYYY"],["2026-03-31",0,"TDA - Approval of Agenda","P",2,[10],"YYYYYYYYY"],["2026-03-31",0,"TDA - Approval of Minutes","P",2,[10],"YYYYYYYYY"],["2026-03-10",0,"Approval of the Agenda","P",2,[10],"YYYYPPYYY"],["2026-03-10",0,"A resolution declaring March 2026 as Colorectal Cancer Awareness Month in the City of Thornton, Colorado.","P",0,[9],"YYYYPPYYY"],["2026-03-10",0,"Consent Calendar (7 items)","P",1,[5,1,9],"YYYYPPYYY",["Minutes","Royel Point East annexation (second reading)","Royel Point East zoning amendment (second reading)","Royel Point West annexation (second reading)","Royel Point West zoning amendment (second reading)","Royel Point Central zoning amendment (second reading)","Shared Victim Services Unit grant and agreement with Northglenn"]],["2026-03-10",0,"A resolution declaring Stage 1: Moderate to Severe drought response and authorizing the Utilities Director to promulgate rules and regulations for the conservation of water in the City of Thornton water service area.","P",0,[3],"YYYYPPYYY"],["2026-03-10",0,"A resolution approving the 2026 Federal Legislative Agenda for the City of Thornton.","P",0,[8],"YYYYPPYYY"],["2026-02-24",0,"Approval of the Agenda","P",2,[10],"YYYYYYYYY"],["2026-02-24",0,"A resolution declaring March 3, 2026 as World Hearing Day in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-02-24",0,"A resolution recognizing March 2026 as Women's History Month and March 8, 2026 as International Women's Day in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-02-24",0,"A resolution adopting certain Findings of Fact for the annexation of certain unincorporated territory of approximately 22 acres of land situated in the southeast quarter of Section 2, Township 1 South, Range 68 West of the sixth Principal Meridian, County of Adams, State of Colorado, generally located south of East 164th Avenue and west of Highway 7 and assigning the annexed property to Ward 4 (164th Avenue and Highway 7 - Royel Point East).","P",0,[5],"YYYYYYYYY"],["2026-02-24",0,"An ordinance approving the Annexation of approximately 22 acres of land situated in the southeast quarter of Section 2, Township 1 South, Range 68 West of the sixth Principal Meridian, County of Adams, State of Colorado, generally located south of East 164th Avenue and west of Highway 7 and assigning the annexed property to Ward 4 (164th Avenue and Highway 7 - Royel Point East). (First Reading)","1",0,[5],"YYYYYYYYY"],["2026-02-24",0,"An ordinance approving a Zoning Amendment for approximately 21 acres of land generally located south of East 164th Avenue and west of Highway 7 (164th Avenue and Highway 7 - Royel Point East). (First Reading)","1",0,[5],"YYYYYYYYY"],["2026-02-24",0,"A resolution adopting certain Findings of Fact for the annexation of certain unincorporated territory of approximately eight acres of land situated in the southwest quarter of Section 2, Township 1 South, Range 68 West of the sixth Principal Meridian, County of Adams, State of Colorado, generally located north of East 160th Avenue and east of the Bull Canal and assigning the annexed property to Ward 4 (164th Avenue and Highway 7 - Royel Point West).","P",0,[5],"YYYYYYYYY"],["2026-02-24",0,"An ordinance approving the Annexation of approximately eight acres of land situated in the southwest quarter of Section 2, Township 1 South, Range 68 West of the sixth Principal Meridian, County of Adams, State of Colorado, generally located north of East 160th Avenue and east of the Bull Canal and assigning the annexed property to Ward 4 (164th Avenue and Highway 7 - Royel Point West). (First Reading)","1",0,[5],"YYYYYYYYY"],["2026-02-24",0,"An ordinance approving a Zoning Amendment for approximately eight acres of land generally located north of East 160th Avenue and east of the Bull Canal (164th Avenue and Highway 7 - Royel Point West). (First Reading)","1",0,[5],"YYYYYYYYY"],["2026-02-24",0,"An ordinance approving a Zoning Amendment for approximately 73 acres of land generally located north of East 160th Avenue, east of the Bull Canal, south of East 164th Avenue, and west of Highway 7 (164th Avenue and Highway 7 - Royel Point Central). (First Reading)","1",0,[5],"YYYYYYYYY"],["2026-02-24",0,"Consent Calendar (5 items)","P",1,[4,5,3,8],"YYYYYYYYY",["Minutes","Monthly Financial Report for December 2025","Thornton Town Center A3 L1 zoning amendment (second reading)","Utility and access easement on Farm 91 to Fort Collins-Loveland Water District","Extending the terms for members on the Businesses of Thornton Advisory Commission, Planning Commission and Board of Adjustment, and Parks and Open Space Advisory Commission"]],["2026-02-24",0,"A resolution appointing Associate Judges for the Thornton Municipal Court for the period February 24, 2026 through March 31, 2027.","P",0,[8],"YYYYYYYYY"],["2026-02-10",0,"Approval of the Agenda","P",2,[10],"YYYYYYYYY"],["2026-02-10",0,"A resolution recognizing February 2026 as Black History Month in the City of Thornton, Colorado.","P",0,[9],"YYYYYYYYY"],["2026-02-10",0,"An ordinance approving a Zoning Amendment for approximately 24 acres, generally located southwest of the intersection of East 102nd Avenue and Grant Street (Thornton Town Center A3 L1).","P",0,[5],"PYYYYYYYY"],["2026-02-10",0,"A resolution approving a Conceptual Site Plan for Lot 1 of the Thornton Town Center Subdivision Third Amendment, generally located at the southwest corner of East 102nd Avenue and Grant Street (Thornton Town Center A3 L1).","P",0,[5],"PYYYYYYYY"],["2026-02-10",0,"Consent Calendar (5 items)","P",1,[5,3,8,2,9],"PYYYYYYYY",["Minutes","Creekside Innovation Park / Bull Crossing Tract A-1 and B-1 zoning amendment (second reading)","Intent to appropriate surface and groundwater and change water rights","Reappointing members to the Building Code Advisory Board; Firefighters’ Old Hire Pension Board; Local Licensing Authority; Parks and Open Space Advisory Commission; and Thornton Active Adult Board","Event sponsorship funding requests from A Precious Child, Court Appointed Special Advocates, Early Childhood Partnership of Adams County, Food for Hope, Kids First Health Care, Ralston House, and Rotary Club of Northglenn-Thornton"]],["2026-01-27",0,"Approval of the Agenda as amended","P",2,[10],"PYYYYYYYY"],["2026-01-27",0,"A resolution declaring January 27, 2026 as Holocaust Remembrance Day in the City of Thornton, Colorado.","P",0,[9],"PYYYYYYYY"],["2026-01-27",0,"An ordinance approving a Zoning Amendment for approximately 28 acres of land generally located southwest of the intersection of East 148th Avenue and Washington Street (Creekside Innovation Park / Bull Crossing Tract A-1 and B-1).","P",0,[5],"PYYYYYYYY"],["2026-01-27",0,"A resolution approving a Conceptual Site Plan to construct two warehouse buildings across two parcels of land totaling approximately 22 acres of land, generally located southwest of the intersection of East 148th Avenue and Washington Street (Creekside Innovation Park / Bull Crossing Tract A-1 and B-1).","P",0,[5],"PYYYYYYYY"],["2026-01-27",0,"Consent Calendar (4 items)","P",1,[1,3],"PYYYYYYYY",["Minutes","Emergency Telephone Authority fee adjustment (second reading)","Douglas County agreement for police sex offender tracking system (SOTAR)","Denver Water agreement for South Platte River hydraulic analysis"]],["2026-01-13",0,"Approval of the Agenda","P",2,[10],"YYYYYYYYY"],["2026-01-13",0,"A resolution conveying the City Council's gratitude and appreciation to Florence Gonzales on her retirement from the City.","P",0,[9],"YYYYYYYYY"],["2026-01-13",0,"A resolution commending John Alge for his service on the Thornton Active Adult Board.","P",0,[9],"YYYYYYYYY"],["2026-01-13",0,"Consent Calendar (14 items)","P",1,[4,1,8,3,9,5],"YYYYYYYYY",["Minutes","Monthly Financial Report for November 2025","Emergency Telephone Authority fee adjustment (first reading)","Council Policy 1.1 board and commission representative appointments","Participation in Colorado local investment pool trust funds","Designating City Hall as the place to post meeting notices","Ditch system modifications agreement (Water Supply and Storage Company and others)","Ditch system modifications cost allocation agreement","Larimer and Weld Irrigation Company share declared surplus","Thornton Assistance Funds Committee appointments","Thornton Assistance Funds 2026 priorities","Annexation petition receipt (Royel Point East)","Annexation petition receipt (Royel Point West)","Appointing members to the Planning Commission and Board of Adjustment; Parks and Open Space Advisory Commission; and Thornton Arts, Sciences and Humanities Council Board of Directors"]],["2026-01-13",0,"A resolution approving the 2026 State Legislative Agenda for the City of Thornton.","P",0,[8],"YYYYYYYYY"],["2026-01-13",0,"A resolution approving an Intergovernmental Agreement between the City and Front Range Community College’s North Metro Small Business Development Center for small business services at the Alliance Business Assistance Center.","P",0,[9],"YYYYYYYYY"]],"FLIPS":{"8":[[5,"2026 Budget, seventh amendment","2026-12-04","Y","N"],[8,"2026 Budget, seventh amendment","2026-12-04","Y","N"]],"9":[[5,"2027 Budget, first amendment","2026-12-04","Y","N"],[8,"2027 Budget, first amendment","2026-12-04","Y","N"]],"27":[[0,"Stormwater rates","2026-10-27","N","Y"]],"28":[[0,"Sewer and solid waste rates","2026-10-27","N","Y"]],"29":[[0,"Water rates","2026-10-27","N","Y"]],"72":[[5,"2026 Budget, fifth amendment","2026-09-08","N","Y"]],"146":[[3,"Fast-Track permitting for affordable housing","2026-05-26","Y","N"]]},"MEMBERS":["Acunto","Alge","Ayala","Byrd","Kulmann","Martinez","Morris","Russell","Salazar"],"TOPICS":["Housing","Police & Public Safety","Fire & EMS","Utilities & Water","Budget & Taxes","Development & Zoning","Parks & Recreation","Transportation & Roads","Governance & Charter","Community & Grants","Procedural & Admin"],"VOTE_LABEL":{"Y":"Yes","N":"No","A":"Abstained","P":"Not Present","R":"Recused","U":"Unrecorded"},"RESULT_LABEL":{"1":"Passed on First Reading","P":"Passed","F":"Failed"}}</script>
+<script>
+(function () {
+"use strict";
+var D = JSON.parse(document.getElementById("data").textContent);
+var FLIPS = D.FLIPS, MEMBERS = D.MEMBERS, TOPICS = D.TOPICS, VOTE_LABEL = D.VOTE_LABEL, RESULT_LABEL = D.RESULT_LABEL;
+var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+var PAGE_SIZE = 25;
+
+var METHOD = [
+  "Source: Thornton's official 2026 Council Record of Votes, checked against the live page on December 19, 2026. It covers 23 meetings from January 13 to December 15, 2026, and 227 recorded votes. Two entries with no vote taken are left out: an August 11 presentations heading marked \"No Vote\" and the June 9 Thornton Assistance Funds resolution marked \"Removed from Agenda.\"",
+  "Roster: the nine members named in the 2026 record are Kulmann, Ayala, Acunto, Alge, Byrd, Martinez, Morris, Russell, and Salazar. No member joined or left during 2026.",
+  "Consent calendar: one recorded vote approves every item on that meeting's consent calendar, so each consent calendar counts as one vote. Consent rows list the items approved, and their topic tags cover every item in the bundle. Turn on Hide consent calendar to leave them out.",
+  "Procedural votes: agenda approvals, approvals of minutes, motions to suspend the rules, motions to add or remove agenda items, the July 28 motion to table, and the agenda and minutes approvals at the TASHCO, TDA, GID, and E-911 authority meetings. Hide procedural votes is on by default.",
+  "Unrecorded names: on 8 votes a member is missing from every column of the official record, so that member is marked Unrecorded rather than guessed. Acunto, Alge, and Russell are missing on the two December 15 quasi-judicial hearings; Ayala and Salazar on all four December 1 votes; Kulmann on the October 27 Welby Station zoning vote; and Morris on the March 31 board and commission commendation.",
+  "Flipped previous vote: a flip is counted only when a member voted yes on an earlier vote on the same item and no on a later vote, or voted no on the earlier vote and yes on the later vote. Earlier and later votes are the first and second reading of the same ordinance, or repeat votes on the same ordinance or resolution in 2026. A second reading passed on the consent calendar counts each member's vote on that consent calendar as their second-reading vote. Votes on amendments or substitute motions are not treated as votes on the main measure. A change to or from Not Present, Recused, Abstained, or Unrecorded is not a flip. Across 43 items voted on more than once in 2026, 9 flips were found on 7 later votes. With All Council selected, the Flipped previous vote toggle shows every later vote where at least one member flipped; with one councilmember selected, it shows only the later votes where that member flipped. Rows with a flip name the member, the earlier vote and date, and the later vote.",
+  "Other record quirks: Salazar is listed as Recused on the April 28 Schweitzer Subdivision site plan, and Russell abstained on the June 9 Dodge Ranch zoning amendment. On August 11, one consent calendar item shows a stray \"Result: Passed\" line with no vote columns; it is treated as part of that consent calendar, not a separate vote.",
+  "Topics are assigned from each item's title and, for consent calendars, from the items approved. A vote can carry more than one topic. Housing includes affordable housing and Proposition 123 items, housing bond allocations, down payment assistance, and site plans the record describes as residential or mixed-use.",
+  "Tallies read yes-no. A split vote is one with at least one no vote or abstention. \"Voted with the majority\" counts the votes where the selected member voted yes or no and that vote matched the side with more votes.",
+  "Some titles on the city's page are cut off mid-word. Where the same item appears in full elsewhere on the record, the full wording is used. The two long December 15 police technology motions are shortened to a summary of their scope. Items listed under a consent calendar are shortened descriptions."
+];
+
+var VOTES = D.RAW.map(function (r, idx) {
+  var items = r[7] || [];
+  var flips = (FLIPS[idx] || []).map(function (f) { return { member: f[0], item: f[1], earlierDate: f[2], earlier: f[3], later: f[4] }; });
+  var topics = r[5].map(function (i) { return TOPICS[i]; });
+  return {
+    date: r[0], special: r[1] === 1, title: r[2], result: RESULT_LABEL[r[3]],
+    consent: (r[4] & 1) === 1, procedural: (r[4] & 2) === 2,
+    topics: topics, votes: r[6], items: items, flips: flips,
+    haystack: [r[2], items.join(" "), topics.join(" ")].join(" ").toLowerCase()
+  };
+});
+
+function fmtDate(iso) { var p = iso.split("-").map(Number); return MONTHS[p[1] - 1] + " " + p[2] + ", " + p[0]; }
+function fmtShort(iso) { var p = iso.split("-").map(Number); return MONTHS[p[1] - 1] + " " + p[2]; }
+function flipText(flips) {
+  return "Flipped: " + flips.map(function (f) { return MEMBERS[f.member] + " (" + VOTE_LABEL[f.earlier] + " on " + fmtShort(f.earlierDate) + " to " + VOTE_LABEL[f.later] + ")"; }).join("; ");
+}
+function count(votes, code) { var n = 0; for (var i = 0; i < votes.length; i++) if (votes[i] === code) n++; return n; }
+function tally(votes) {
+  var yes = count(votes, "Y"), no = count(votes, "N"), parts = [];
+  var ab = count(votes, "A"), rc = count(votes, "R"), un = count(votes, "U");
+  if (ab > 0) parts.push(ab + " abstained");
+  if (rc > 0) parts.push(rc + " recused");
+  if (un > 0) parts.push(un + " unrecorded");
+  return yes + "-" + no + (parts.length ? " (" + parts.join(", ") + ")" : "");
+}
+function isSplit(votes) { return count(votes, "N") > 0 || count(votes, "A") > 0; }
+function pct(n, d) { if (d === 0) return "n/a"; return (Math.round((1000 * n) / d) / 10).toFixed(1) + "%"; }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function $(id) { return document.getElementById(id); }
+
+var state = { member: "All Council", voteFilter: "All", topic: "All Topics", outcome: "All", query: "", hideProcedural: true, hideConsent: false, flipsOnly: false, page: 0 };
+
+function fillSelect(el, options, value) {
+  el.innerHTML = options.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + "</option>"; }).join("");
+  el.value = value;
+}
+
+function filterVotes() {
+  var mi = MEMBERS.indexOf(state.member), single = mi >= 0, vf = state.voteFilter;
+  var q = state.query.trim().toLowerCase();
+  return VOTES.filter(function (v) {
+    if (vf === "Voted No") { if (single ? v.votes[mi] !== "N" : count(v.votes, "N") === 0) return false; }
+    else if (vf === "Voted Yes") { if (single ? v.votes[mi] !== "Y" : count(v.votes, "Y") === 0) return false; }
+    else if (vf === "Not Present") { if (single ? v.votes[mi] !== "P" : count(v.votes, "P") === 0) return false; }
+    else if (vf === "Abstained / Recused") {
+      if (single ? (v.votes[mi] !== "A" && v.votes[mi] !== "R") : (count(v.votes, "A") === 0 && count(v.votes, "R") === 0)) return false;
+    }
+    if (state.flipsOnly) {
+      var hasFlip = single ? v.flips.some(function (f) { return f.member === mi; }) : v.flips.length > 0;
+      if (!hasFlip) return false;
+    }
+    if (state.hideProcedural && v.procedural) return false;
+    if (state.hideConsent && v.consent) return false;
+    if (state.topic !== "All Topics" && v.topics.indexOf(state.topic) < 0) return false;
+    if (state.outcome === "Passed" && v.result === "Failed") return false;
+    if (state.outcome === "Failed / Other" && v.result !== "Failed") return false;
+    if (q && v.haystack.indexOf(q) < 0) return false;
+    return true;
+  });
+}
+
+function againstMajority(v, i) {
+  var mv = v.votes[i];
+  if (mv !== "Y" && mv !== "N") return null;
+  var yes = count(v.votes, "Y"), no = count(v.votes, "N");
+  if (yes === no) return null;
+  return mv !== (yes > no ? "Y" : "N");
+}
+
+function barsHtml(rows, stacked, maxOverride) {
+  if (!rows.length) return '<p class="muted small">No data in view.</p>';
+  var max = maxOverride || 0;
+  rows.forEach(function (r) { var t = stacked ? r.values.reduce(function (a, b) { return a + b; }, 0) : r.value; if (t > max) max = t; });
+  return rows.map(function (r) {
+    var inner, val;
+    if (stacked) {
+      var t = r.values[0] + r.values[1];
+      var w = max ? (100 * t) / max : 0;
+      var a = t ? (100 * r.values[0]) / t : 0, b = t ? (100 * r.values[1]) / t : 0;
+      inner = '<div class="track"><div style="display:flex;width:' + w.toFixed(2) + '%"><span class="s-yes" style="width:' + a.toFixed(2) + '%"></span><span class="s-no" style="width:' + b.toFixed(2) + '%"></span></div></div>';
+      val = r.display || (r.values[0] + " yes, " + r.values[1] + " no");
+    } else {
+      var cls = r.cls || "s-main";
+      inner = '<div class="track"><span class="' + cls + '" style="width:' + (max ? (100 * r.value) / max : 0).toFixed(2) + '%"></span></div>';
+      val = r.display != null ? r.display : String(r.value);
+    }
+    return '<div class="bar"><div class="lab">' + esc(r.label) + "</div>" + inner + '<div class="val">' + esc(val) + "</div></div>";
+  }).join("");
+}
+
+function itemHtml(v, flips) {
+  var h = esc(v.title);
+  if (v.consent && v.items.length) {
+    h += '<details class="items"><summary>' + v.items.length + " consent item" + (v.items.length === 1 ? "" : "s") + '</summary><ul class="items">' +
+      v.items.map(function (it) { return "<li>" + esc(it) + "</li>"; }).join("") + "</ul></details>";
+  }
+  if (flips.length) h += '<span class="flip">' + esc(flipText(flips)) + "</span>";
+  return h;
+}
+
+function tagsHtml(v) {
+  var h = v.topics.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("");
+  if (v.consent) h += '<span class="tag consent">Consent</span>';
+  if (v.procedural) h += '<span class="tag proc">Procedural</span>';
+  return h;
+}
+
+function render() {
+  var mi = MEMBERS.indexOf(state.member), single = mi >= 0;
+  $("l-vote").textContent = single ? state.member + "'s vote" : "Vote cast";
+  var filtered = filterVotes();
+  var total = filtered.length;
+  var passed = filtered.filter(function (v) { return v.result !== "Failed"; }).length;
+  var failed = total - passed;
+  var split = filtered.filter(function (v) { return isSplit(v.votes); }).length;
+  var meetings = {}; filtered.forEach(function (v) { meetings[v.date] = 1; });
+  meetings = Object.keys(meetings).length;
+
+  var ms = null;
+  if (single) {
+    var c = { Y: 0, N: 0, A: 0, P: 0, R: 0, U: 0 }, cast = 0, withMaj = 0, against = 0;
+    filtered.forEach(function (v) {
+      var mv = v.votes[mi]; c[mv] = (c[mv] || 0) + 1;
+      var a = againstMajority(v, mi);
+      if (a === null) return;
+      cast++; if (a) against++; else withMaj++;
+    });
+    ms = { c: c, cast: cast, withMajority: withMaj, against: against };
+  }
+
+  var bits = [single ? state.member : "All Council"];
+  if (state.voteFilter !== "All") bits.push(single ? state.member + " " + state.voteFilter.toLowerCase() : "votes with " + state.voteFilter.toLowerCase());
+  if (state.topic !== "All Topics") bits.push(state.topic);
+  if (state.outcome !== "All") bits.push(state.outcome);
+  if (state.query.trim()) bits.push('search "' + state.query.trim() + '"');
+  bits.push(state.hideProcedural ? "procedural votes hidden" : "procedural votes included");
+  if (state.hideConsent) bits.push("consent calendar hidden");
+  if (state.flipsOnly) bits.push(single ? "only votes where " + state.member + " flipped a previous vote" : "only votes where a member flipped a previous vote");
+  $("summary").textContent = total === 0
+    ? "No votes match the current filters (" + bits.join(", ") + "). Clear a filter to see votes again."
+    : "Showing " + total + " recorded vote" + (total === 1 ? "" : "s") + " from " + meetings + " meeting" + (meetings === 1 ? "" : "s") + " (" + bits.join(", ") + ").";
+
+  var kpis = single
+    ? [
+        [String(total), "Votes in view", ms.c.Y + ms.c.N + " cast by " + state.member],
+        [String(ms.c.Y), state.member + " yes votes", ""],
+        [String(ms.c.N), state.member + " no votes", ""],
+        [pct(ms.withMajority, ms.cast), "Voted with the majority", ms.withMajority + " of " + ms.cast + " yes or no votes"]
+      ]
+    : [
+        [String(total), "Votes in view", ""],
+        [String(passed), "Passed", pct(passed, total) + " of votes in view"],
+        [String(failed), "Failed", ""],
+        [String(split), "Split votes", "At least one no vote or abstention"]
+      ];
+  $("kpis").innerHTML = kpis.map(function (k) {
+    return '<div class="kpi"><div class="v">' + esc(k[0]) + '</div><div class="l">' + esc(k[1]) + "</div>" + (k[2] ? '<div class="d">' + esc(k[2]) + "</div>" : "") + "</div>";
+  }).join("");
+
+  $("charts-all").hidden = !(total > 0 && !single);
+  $("charts-single").hidden = !(total > 0 && single);
+  var topicList = TOPICS.filter(function (t) { return t !== "Procedural & Admin" || !state.hideProcedural; });
+  if (total > 0 && !single) {
+    $("chart-members").innerHTML = barsHtml(MEMBERS.map(function (m, i) {
+      return { label: m, values: [filtered.filter(function (v) { return v.votes[i] === "Y"; }).length, filtered.filter(function (v) { return v.votes[i] === "N"; }).length] };
+    }), true);
+    $("chart-topics").innerHTML = barsHtml(topicList.map(function (t) {
+      return { label: t, value: filtered.filter(function (v) { return v.topics.indexOf(t) >= 0; }).length };
+    }).filter(function (b) { return b.value > 0; }).sort(function (a, b) { return b.value - a.value; }), false);
+    $("chart-dissent").innerHTML = barsHtml(MEMBERS.map(function (m, i) {
+      var d = 0; filtered.forEach(function (v) { if (againstMajority(v, i) === true) d++; });
+      return { label: m, value: d, cls: "s-no" };
+    }).sort(function (a, b) { return b.value - a.value; }), false);
+  }
+  if (total > 0 && single) {
+    $("h-single").textContent = state.member + "'s votes";
+    var colors = { Y: "s-yes", N: "s-no" };
+    $("chart-breakdown").innerHTML = barsHtml(["Y", "N", "A", "P", "R", "U"].filter(function (k) { return ms.c[k] > 0; }).map(function (k) {
+      return { label: VOTE_LABEL[k], value: ms.c[k], display: ms.c[k] + " vote" + (ms.c[k] === 1 ? "" : "s"), cls: colors[k] || "s-other" };
+    }), false, total);
+    $("chart-mtopics").innerHTML = barsHtml(topicList.map(function (t) {
+      var list = filtered.filter(function (v) { return v.topics.indexOf(t) >= 0; });
+      return { label: t, values: [list.filter(function (v) { return v.votes[mi] === "Y"; }).length, list.filter(function (v) { return v.votes[mi] === "N"; }).length] };
+    }).filter(function (b) { return b.values[0] + b.values[1] > 0; }), true);
+    $("majority-line").textContent = state.member + " voted with the majority on " + ms.withMajority + " of " + ms.cast +
+      " votes where " + state.member + " voted yes or no (" + pct(ms.withMajority, ms.cast) + "), and voted against the majority " +
+      ms.against + " time" + (ms.against === 1 ? "" : "s") + ".";
+  }
+
+  $("votes-section").hidden = total === 0;
+  var pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  var sp = Math.min(state.page, pages - 1);
+  state.page = sp;
+  var shown = filtered.slice(sp * PAGE_SIZE, sp * PAGE_SIZE + PAGE_SIZE);
+  $("votes-caption").textContent = "Newest first. Showing " + (total ? sp * PAGE_SIZE + 1 : 0) + " to " + Math.min(total, (sp + 1) * PAGE_SIZE) + " of " + total + ".";
+  var pl = "Page " + (sp + 1) + " of " + pages;
+  $("page-label-top").textContent = pl; $("page-label-bottom").textContent = pl;
+  Array.prototype.forEach.call(document.querySelectorAll("button.prev"), function (b) { b.disabled = sp === 0; });
+  Array.prototype.forEach.call(document.querySelectorAll("button.next"), function (b) { b.disabled = sp >= pages - 1; });
+  $("th-last").textContent = single ? state.member + " vote" : "Tally";
+
+  var rows = [], cards = [];
+  shown.forEach(function (v) {
+    var flips = state.flipsOnly && single ? v.flips.filter(function (f) { return f.member === mi; }) : v.flips;
+    var date = fmtDate(v.date) + (v.special ? " (Special)" : "");
+    var tl = tally(v.votes), sp2 = isSplit(v.votes);
+    var tallyHtml = '<span class="' + (sp2 ? "split" : "") + '">' + esc(tl) + (sp2 ? ", split" : "") + "</span>";
+    var lastHtml, lastCard;
+    if (single) {
+      var mv = v.votes[mi];
+      lastHtml = '<span class="v-' + mv + '">' + esc(VOTE_LABEL[mv]) + '</span> <span class="muted">(' + esc(tl) + ")</span>";
+      lastCard = state.member + ' voted <span class="v-' + mv + '">' + esc(VOTE_LABEL[mv]) + '</span> <span class="muted">(council tally ' + esc(tl) + ")</span>";
+    } else { lastHtml = tallyHtml; lastCard = "Tally: " + tallyHtml; }
+    rows.push("<tr><td class=\"date\">" + esc(date) + "</td><td>" + itemHtml(v, flips) + "</td><td>" + tagsHtml(v) + "</td><td class=\"" + (v.result === "Failed" ? "res-F" : "") + "\">" + esc(v.result) + "</td><td class=\"tally\">" + lastHtml + "</td></tr>");
+    cards.push('<article class="vcard"><div class="top"><span>' + esc(date) + '</span><span class="' + (v.result === "Failed" ? "res-F" : "") + '">' + esc(v.result) + '</span></div><div class="title">' + itemHtml(v, flips) + '</div><div>' + tagsHtml(v) + '</div><div class="row">' + lastCard + "</div></article>");
+  });
+  $("tbody").innerHTML = rows.join("");
+  $("cards").innerHTML = cards.join("");
+}
+
+function resetPage() { state.page = 0; }
+
+function init() {
+  fillSelect($("f-member"), ["All Council"].concat(MEMBERS), state.member);
+  fillSelect($("f-vote"), ["All", "Voted No", "Voted Yes", "Not Present", "Abstained / Recused"], state.voteFilter);
+  fillSelect($("f-topic"), ["All Topics"].concat(TOPICS), state.topic);
+  fillSelect($("f-outcome"), ["All", "Passed", "Failed / Other"], state.outcome);
+  $("f-member").addEventListener("change", function (e) { state.member = e.target.value; resetPage(); render(); });
+  $("f-vote").addEventListener("change", function (e) { state.voteFilter = e.target.value; resetPage(); render(); });
+  $("f-topic").addEventListener("change", function (e) { state.topic = e.target.value; resetPage(); render(); });
+  $("f-outcome").addEventListener("change", function (e) { state.outcome = e.target.value; resetPage(); render(); });
+  $("f-query").addEventListener("input", function (e) { state.query = e.target.value; resetPage(); render(); });
+  $("f-proc").addEventListener("change", function (e) { state.hideProcedural = e.target.checked; resetPage(); render(); });
+  $("f-consent").addEventListener("change", function (e) { state.hideConsent = e.target.checked; resetPage(); render(); });
+  $("f-flips").addEventListener("change", function (e) { state.flipsOnly = e.target.checked; resetPage(); render(); });
+  $("f-reset").addEventListener("click", function () {
+    state = { member: "All Council", voteFilter: "All", topic: "All Topics", outcome: "All", query: "", hideProcedural: true, hideConsent: false, flipsOnly: false, page: 0 };
+    $("f-member").value = state.member; $("f-vote").value = state.voteFilter; $("f-topic").value = state.topic; $("f-outcome").value = state.outcome;
+    $("f-query").value = ""; $("f-proc").checked = true; $("f-consent").checked = false; $("f-flips").checked = false;
+    render();
+  });
+  function go(delta) {
+    return function () {
+      state.page = Math.max(0, state.page + delta); render();
+      var el = $("votes-section"); if (el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("button.prev"), function (b) { b.addEventListener("click", go(-1)); });
+  Array.prototype.forEach.call(document.querySelectorAll("button.next"), function (b) { b.addEventListener("click", go(1)); });
+  $("method-list").innerHTML = METHOD.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("");
+  render();
+}
+init();
+})();
+</script>
+</body>
+</html>
